@@ -1145,17 +1145,49 @@ function drawCareerScreens(){
   U(vw*.12,vh*.92,150,Math.max(28,vh*.06),'ZURÜCK',()=>mode='careerDashboard');U(vw*.88,vh*.92,150,Math.max(28,vh*.06),'WEITER  ▶',()=>careerTablePage=Math.min(33,r+1),r===33);return;
  }
  if(mode==='careerTeam'){
-  const c=activeCareer||careers[careers.length-1],club=pfClubByName(c?.clubName||c?.club),roster=pfRoster(club);if(!c||!club){mode='careerDashboard';return}pfEnsureCareer(c);
-  const titleY=vh*.12,areaTop=vh*.205,areaBottom=vh*.80,areaH=areaBottom-areaTop;title('TEAM MANAGEMENT · 4-3-3',vw/2,titleY,'center',Math.max(20,small*1.7));drawClubBadge(club,pad+30,titleY-7,Math.max(42,Math.min(58,vh*.085)));
-  const pitchX=pad,pitchY=areaTop,pitchW=vw*.49,pitchH=areaH;ctx.save();ctx.fillStyle='#153f32';ctx.beginPath();ctx.roundRect(pitchX,pitchY,pitchW,pitchH,12);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.82)';ctx.lineWidth=1.5;ctx.stroke();const px=pitchX+pitchW*.035,py=pitchY+pitchH*.055,pw=pitchW*.93,ph=pitchH*.89;ctx.strokeStyle='rgba(255,255,255,.52)';ctx.strokeRect(px,py,pw,ph);ctx.beginPath();ctx.moveTo(px+pw/2,py);ctx.lineTo(px+pw/2,py+ph);ctx.stroke();ctx.beginPath();ctx.arc(px+pw/2,py+ph/2,ph*.14,0,Math.PI*2);ctx.stroke();ctx.strokeRect(px,py+ph*.28,pw*.13,ph*.44);ctx.strokeRect(px+pw*.87,py+ph*.28,pw*.13,ph*.44);
-  const slots=[['TW',.08,.5],['LV',.25,.16],['IV',.27,.39],['IV',.27,.61],['RV',.25,.84],['DM',.49,.29],['ZM',.51,.5],['ZOM',.49,.71],['LA',.77,.17],['ST',.89,.5],['RA',.77,.83]];c.lineupIds=c.lineupIds||pfDefaultLineup(roster);
-  slots.forEach((sl,i)=>{const pl=roster.find(p=>p.id===c.lineupIds[i]);const cx=px+pw*sl[1],cy=py+ph*sl[2],rad=Math.max(11,Math.min(17,ph*.05));ctx.fillStyle=selectedCareerPlayer===pl?.id?'#ffcf36':i===0?'#f5f5f5':'#e6c52d';ctx.strokeStyle='#14202b';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(cx,cy,rad,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#111827';ctx.font='900 '+Math.max(8,Math.min(11,ph*.032))+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(pl?.number??'–'),cx,cy);ctx.fillStyle='#fff';ctx.font='700 '+Math.max(8,Math.min(10,ph*.027))+'px system-ui';ctx.fillText(pl?pl.name.split(' ').slice(-1)[0]:sl[0],cx,cy+rad+7,pw*.16);ui.push({x:cx,y:cy,w:rad*3,h:rad*3,fn:()=>{if(selectedCareerPlayer){const from=c.lineupIds.indexOf(selectedCareerPlayer);if(from>=0){c.lineupIds[from]=pl?.id||null;c.lineupIds[i]=selectedCareerPlayer;selectedCareerPlayer=null;saveCareers()}else{c.lineupIds[i]=selectedCareerPlayer;selectedCareerPlayer=null;saveCareers()}}else if(pl)selectedCareerPlayer=pl.id}})});ctx.restore();
-  const rightX=pad+pitchW+Math.max(10,vw*.012),rightW=vw-pad-rightX;careerButton(rightX+rightW*.25,areaTop+headerH*.35,rightW*.48,Math.max(28,headerH*.65),'KADER',()=>{careerTeamTab='KADER';careerRosterPage=0},careerTeamTab==='KADER');careerButton(rightX+rightW*.75,areaTop+headerH*.35,rightW*.48,Math.max(28,headerH*.65),'STARTELF',()=>{careerTeamTab='STARTELF';careerRosterPage=0},careerTeamTab==='STARTELF');
-  const starters=c.lineupIds.map(id=>roster.find(p=>p.id===id)).filter(Boolean);let list=careerTeamTab==='STARTELF'?starters:roster;const pageSize=careerTeamTab==='STARTELF'?11:Math.max(6,Math.min(10,Math.floor((areaH-65)/35)));const totalPages=Math.max(1,Math.ceil(list.length/pageSize)),page=Math.min(careerRosterPage,totalPages-1),items=list.slice(page*pageSize,(page+1)*pageSize);const listY=areaTop+headerH*.85,rowGap=3,usableH=areaBottom-listY-8,rowH=Math.max(27,Math.min(42,(usableH-rowGap*(items.length-1))/items.length));
-  items.forEach((pl,i)=>{const yy=listY+i*(rowH+rowGap),sel=selectedCareerPlayer===pl.id;ctx.fillStyle=sel?'rgba(255,207,54,.34)':i%2?'rgba(255,255,255,.075)':'rgba(255,255,255,.14)';ctx.beginPath();ctx.roundRect(rightX,yy,rightW,rowH,7);ctx.fill();ctx.strokeStyle=sel?'#ffcf36':'rgba(255,255,255,.12)';ctx.stroke();ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='800 '+Math.max(12,Math.min(17,rowH*.43))+'px system-ui';ctx.fillText((pl.number||'–')+'  '+pl.name,rightX+9,yy+rowH*.35,rightW*.69);ctx.fillStyle='#cbd5e1';ctx.font='600 '+Math.max(10,Math.min(12,rowH*.31))+'px system-ui';ctx.fillText(pl.positionLabel+' · '+pl.age+' J. · '+pl.marketValue+' Mio.',rightX+9,yy+rowH*.76,rightW*.68);ctx.textAlign='right';ctx.fillStyle='#ffe45c';ctx.font='900 '+Math.max(12,Math.min(16,rowH*.42))+'px system-ui';ctx.fillText(pl.overall+' GES',rightX+rightW-9,yy+rowH*.35);ctx.fillStyle='#9fe870';ctx.font='800 '+Math.max(11,Math.min(14,rowH*.36))+'px system-ui';ctx.fillText(pl.potential+' POT',rightX+rightW-9,yy+rowH*.76);ui.push({x:rightX+rightW/2,y:yy+rowH/2,w:rightW,h:rowH,fn:()=>{if(selectedCareerPlayer===pl.id){selectedCareerPlayer=null}else selectedCareerPlayer=pl.id;saveCareers()}})});
-  if(careerTeamTab==='KADER'){careerButton(rightX+rightW*.18,areaBottom+vh*.035,Math.min(100,rightW*.30),Math.max(25,vh*.045),'◀',()=>careerRosterPage=Math.max(0,page-1),page===0);title((page+1)+' / '+totalPages,rightX+rightW*.5,areaBottom+vh*.035,'center',small*.8);careerButton(rightX+rightW*.82,areaBottom+vh*.035,Math.min(100,rightW*.30),Math.max(25,vh*.045),'▶',()=>careerRosterPage=Math.min(totalPages-1,page+1),page>=totalPages-1)}
-  title(selectedCareerPlayer?'Spieler ausgewählt · tippe auf einen Platz im Feld zum Tauschen':'Spieler antippen, danach Feldposition antippen',pitchX+pitchW/2,areaBottom+vh*.035,'center',small*.76,pitchW);
-  careerButton(vw*.5,vh*.92,Math.min(220,vw*.28),Math.max(29,vh*.055),'ZURÜCK ZUR KARRIERE',()=>{selectedCareerPlayer=null;saveCareers();mode='careerDashboard'});return;
+  const c=activeCareer||careers[careers.length-1],club=pfClubByName(c?.clubName||c?.club),roster=pfRoster(club);
+  if(!c||!club){mode='careerDashboard';return}pfEnsureCareer(c);
+  const navy='#080b35',white='#f3f3f5',red='#d51e2b',muted='#cbd0df',panel='#34385f';
+  ctx.fillStyle=navy;ctx.fillRect(0,0,vw,vh);
+  const top=vh*.13,bar=vh*.075,margin=vw*.025;
+  ctx.fillStyle=white;ctx.fillRect(0,0,vw,top);ctx.fillStyle='#444';ctx.font='900 '+Math.max(20,top*.42)+'px system-ui';ctx.textAlign='left';ctx.fillText('☰',margin,top*.65);
+  drawClubBadge(club,margin+top*.72,top*.5,top*.72);ctx.fillStyle=red;ctx.font='900 '+Math.max(20,top*.42)+'px system-ui';ctx.fillText(c.clubName||c.club,margin+top*1.35,top*.62);
+  U(vw-margin-82,top*.5,164,top*.64,'ZURÜCK  ◀',()=>{selectedCareerPlayer=null;mode='careerDashboard'});
+  ctx.fillStyle='#070927';ctx.fillRect(0,top,vw,bar);ctx.fillStyle=white;ctx.font='900 '+Math.max(14,small*1.2)+'px system-ui';ctx.textAlign='center';ctx.fillText('TEAM MANAGEMENT',vw*.5,top+bar*.65);
+  const areaY=top+bar+vh*.025,areaH=vh*.69,pitchX=vw*.08,pitchW=vw*.48,pitchY=areaY,pitchH=areaH;
+  // Classic top-down squad board with a trapezoid pitch and alternating grass bands.
+  ctx.save();ctx.beginPath();ctx.moveTo(pitchX+pitchW*.12,pitchY);ctx.lineTo(pitchX+pitchW*.88,pitchY);ctx.lineTo(pitchX+pitchW,pitchY+pitchH);ctx.lineTo(pitchX,pitchY+pitchH);ctx.closePath();ctx.fillStyle='#176b18';ctx.fill();
+  for(let i=0;i<5;i++){ctx.fillStyle=i%2?'rgba(0,0,0,.08)':'rgba(255,255,255,.035)';ctx.fillRect(pitchX,pitchY+i*pitchH/5,pitchW,pitchH/5)}
+  ctx.strokeStyle='rgba(255,255,255,.48)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(pitchX+pitchW*.12,pitchY);ctx.lineTo(pitchX+pitchW*.88,pitchY);ctx.lineTo(pitchX+pitchW,pitchY+pitchH);ctx.lineTo(pitchX,pitchY+pitchH);ctx.closePath();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(pitchX+pitchW*.5,pitchY);ctx.lineTo(pitchX+pitchW*.5,pitchY+pitchH);ctx.stroke();ctx.beginPath();ctx.arc(pitchX+pitchW*.5,pitchY+pitchH*.5,pitchH*.12,0,Math.PI*2);ctx.stroke();ctx.strokeRect(pitchX+pitchW*.30,pitchY+pitchH*.80,pitchW*.40,pitchH*.17);
+  ctx.restore();
+  const slots=[['ST',.50,.08],['ZOM',.40,.23],['ZOM',.60,.23],['LA',.20,.34],['RA',.80,.34],['DM',.50,.53],['LV',.24,.68],['IV',.43,.77],['IV',.63,.77],['RV',.82,.68],['TW',.50,.94]];
+  const formation=c.formation||'4-5-1';c.lineupIds=c.lineupIds||pfDefaultLineup(roster);
+  const starters=c.lineupIds.map(id=>roster.find(p=>p.id===id)).filter(Boolean),used=new Set(c.lineupIds.filter(Boolean)),bench=roster.filter(p=>!used.has(p.id));
+  const drawPlayer=(pl,slot,i,benchMode=false,xOverride=null,yOverride=null)=>{
+    const x=xOverride??(pitchX+pitchW*slot[1]),y=yOverride??(pitchY+pitchH*slot[2]),rad=benchMode?Math.max(17,Math.min(25,vh*.035)):Math.max(17,Math.min(25,vh*.034));
+    const selected=selectedCareerPlayer===pl?.id;
+    ctx.fillStyle=selected?'#ffd43b':'#f6f6f6';ctx.strokeStyle=red;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,rad,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#111';ctx.font='900 '+Math.max(9,rad*.53)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(slot?.[0]||pl.position||'—',x,y-rad*.83);
+    ctx.fillStyle=red;ctx.font='900 '+Math.max(14,rad*.95)+'px system-ui';ctx.fillText(String(pl.overall||70),x,y+rad*.18);
+    ctx.fillStyle='#13d52b';ctx.fillRect(x-rad*.82,y+rad*.82,rad*1.64,4);
+    ctx.fillStyle=white;ctx.font='800 '+Math.max(10,rad*.56)+'px system-ui';ctx.fillText(pl.name.split(' ').slice(-1)[0],x,y+rad+15,benchMode?vw*.11:vw*.12);
+    ui.push({x,y,w:rad*2.7,h:rad*2.7,fn:()=>{if(selectedCareerPlayer){const from=c.lineupIds.indexOf(selectedCareerPlayer);if(from>=0){c.lineupIds[from]=pl.id;c.lineupIds[i]=selectedCareerPlayer}else if(benchMode){c.lineupIds[i]=selectedCareerPlayer}selectedCareerPlayer=null;saveCareers()}else selectedCareerPlayer=pl.id}});
+  };
+  slots.forEach((sl,i)=>{const pl=roster.find(p=>p.id===c.lineupIds[i]);if(pl)drawPlayer(pl,sl,i)});
+  const bx=vw*.65,by=areaY+vh*.03,bw=vw*.29,bh=areaH*.92;
+  ctx.fillStyle='#aeb0bb';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=white;ctx.fillRect(bx,by,bw,vh*.055);ctx.fillStyle='#14143b';ctx.font='900 '+Math.max(13,small*1.05)+'px system-ui';ctx.textAlign='center';ctx.fillText('AUSWECHSELSPIELER',bx+bw*.5,by+vh*.039);
+  const cols=3,cellW=bw/cols,cellH=Math.min(vh*.14,bh/Math.max(3,Math.ceil(bench.length/cols)));
+  bench.slice(0,12).forEach((pl,i)=>{const col=i%cols,row=Math.floor(i/cols),cx=bx+cellW*(col+.5),cy=by+vh*.12+row*cellH;drawPlayer(pl,[pl.position||'—',0,0],c.lineupIds.findIndex(id=>!id),true,cx,cy)});
+  const bottom=vh*.89,buttonH=vh*.075;
+  const btn=(x,w,label,fn)=>{ctx.fillStyle='#666a78';ctx.fillRect(x,bottom,w,buttonH);ctx.fillStyle=white;ctx.font='800 '+Math.max(12,small*.95)+'px system-ui';ctx.textAlign='center';ctx.fillText(label,x+w/2,bottom+buttonH*.43);ui.push({x:x+w/2,y:bottom+buttonH/2,w,h:buttonH,fn})};
+  btn(vw*.08,vw*.16,'Mentalität  Neutral',()=>{c.mentality=c.mentality==='Neutral'?'Offensiv':'Neutral';saveCareers()});
+  btn(vw*.27,vw*.07,'◀',()=>{c.formation='4-4-2';saveCareers()});
+  btn(vw*.35,vw*.16,formation,()=>{c.formation=formation==='4-5-1'?'4-3-3':'4-5-1';saveCareers()});
+  btn(vw*.52,vw*.07,'▶',()=>{c.formation='4-3-3';saveCareers()});
+  btn(vw*.61,vw*.17,'Druck  Normal',()=>{c.pressure=c.pressure==='Normal'?'Hoch':'Normal';saveCareers()});
+  ctx.fillStyle=muted;ctx.font='700 '+Math.max(10,small*.72)+'px system-ui';ctx.textAlign='center';ctx.fillText(selectedCareerPlayer?'Spieler ausgewählt · Ersatz- oder Startelfspieler antippen':'Spieler antippen, um ihn auszuwählen und zu tauschen',vw*.40,vh*.985);
+  return;
  }
 }
 
