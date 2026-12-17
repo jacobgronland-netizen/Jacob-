@@ -299,7 +299,13 @@ function shoot(){
 }
 function tackle(){
  if(!controlled||ball.owner===controlled||controlled.act)return;
- controlled.act={k:'slide',t:0,d:.9,chk:false};
+ // Face the opponent or loose ball before committing to the slide.
+ const target=ball.owner&&ball.owner.team!==controlled.team?ball.owner:{x:ball.x,y:ball.y};
+ const dx=target.x-controlled.x,dy=target.y-controlled.y;
+ const distance=hypot(dx,dy);
+ if(distance>250)return;
+ controlled.angle=Math.atan2(dy,dx);
+ controlled.act={k:'slide',t:0,d:.82,chk:false};
 }
 function switchPlayer(){
  if(!ball.owner||ball.owner.team===0)return;
