@@ -1051,51 +1051,42 @@ function drawCareerScreens(){
  }
  if(mode==='careerDashboard'){
   const c=activeCareer||careers[careers.length-1];if(!c){mode='careerSlots';return}pfEnsureCareer(c);
-  const club=PF_BUNDESLIGA_DATA.clubs.find(x=>x.name===c.clubName||x.name===c.club),round=Math.min(33,Math.max(0,c.week-1)),games=c.schedule[round]||[],next=games.find(g=>g.home===c.clubName||g.away===c.club),isHome=next?.home===c.clubName,opponent=next?(isHome?next.away:next.home):'Saison abgeschlossen';
+  const club=PF_BUNDESLIGA_DATA.clubs.find(x=>x.name===c.clubName||x.name===c.club),round=Math.min(33,Math.max(0,c.week-1)),games=c.schedule[round]||[],next=games.find(g=>g.home===c.clubName||g.away===c.clubName),isHome=next?.home===c.clubName,opponent=next?(isHome?next.away:next.home):'Saison abgeschlossen';
   const roster=pfRoster(club),rating=pfClubStrength(club),teamName=c.clubName||c.club;
-  const navy='#07122e',ink='#13264a',muted='#64748b',line='#d8e0ec',paper='#f4f6fa',white='#ffffff',blue='#1769aa',gold='#f3c94b';
-  const topH=vh*.145,navH=Math.max(42,vh*.105),outer=vw*.035,gap=Math.max(10,vw*.012),contentTop=topH+vh*.075,contentBottom=vh-navH-vh*.025,contentH=contentBottom-contentTop;
-  ctx.fillStyle=paper;ctx.fillRect(0,0,vw,vh);
-  // Club identity header.
-  ctx.fillStyle=white;ctx.fillRect(0,0,vw,topH);ctx.fillStyle=blue;ctx.fillRect(0,topH-3,vw,3);
-  if(club)drawClubBadge(club,outer+topH*.43,topH*.5,topH*.7);
-  ctx.fillStyle=ink;ctx.font='900 '+Math.max(18,Math.min(28,topH*.34))+'px system-ui';ctx.textAlign='left';ctx.fillText(teamName,outer+topH*.92,topH*.48);
-  ctx.fillStyle=muted;ctx.font='700 '+Math.max(9,Math.min(12,topH*.15))+'px system-ui';ctx.fillText('KARRIERE  /  '+c.league.toUpperCase()+'  /  '+c.season,outer+topH*.92,topH*.76);
-  U(vw-outer-74,topH*.5,142,Math.max(32,topH*.58),'FORTFAHREN  ›',()=>{mode='careerMatchday'});
-  // Season ribbon.
-  ctx.fillStyle=navy;ctx.fillRect(0,topH,vw,vh*.075);
-  ctx.fillStyle='#dbe7f8';ctx.font='800 '+Math.max(12,small*1.12)+'px system-ui';ctx.textAlign='center';ctx.fillText('SAISON '+c.season+'     ·     SPIELTAG '+(round+1)+' / 34',vw*.5,topH+vh*.048);
-  const card=(x,y,w,h,kicker,heading)=>{ctx.fillStyle=white;ctx.fillRect(x,y,w,h);ctx.strokeStyle=line;ctx.lineWidth=1;ctx.strokeRect(x,y,w,h);ctx.fillStyle=blue;ctx.fillRect(x,y,4,h);ctx.fillStyle=muted;ctx.font='800 '+Math.max(9,small*.78)+'px system-ui';ctx.textAlign='left';ctx.fillText(kicker.toUpperCase(),x+14,y+Math.max(17,h*.13));ctx.fillStyle=ink;ctx.font='900 '+Math.max(13,small*1.22)+'px system-ui';ctx.fillText(heading,x+14,y+Math.max(35,h*.29));};
-  const leftW=vw*.43,midW=vw*.31,rightW=vw-leftW-midW-gap*2-outer*2,x1=outer,x2=x1+leftW+gap,x3=x2+midW+gap,y=contentTop,h=contentH;
-  // Main fixture card.
-  card(x1,y,leftW,h,'NÄCHSTES SPIEL  ·  SPIELTAG '+(round+1),opponent);
-  ctx.fillStyle=muted;ctx.font='700 '+Math.max(10,small*.92)+'px system-ui';ctx.textAlign='left';ctx.fillText((isHome?'HEIMSPIEL':'AUSWÄRTSSPIEL')+'  ·  '+(c.played+1)+' VON 34',x1+14,y+h*.39);
-  if(club)drawClubBadge(club,x1+leftW*.22,y+h*.64,Math.min(h*.28,70));
-  ctx.fillStyle=ink;ctx.font='900 '+Math.max(14,small*1.35)+'px system-ui';ctx.textAlign='left';ctx.fillText(teamName,x1+leftW*.36,y+h*.61);
-  ctx.fillStyle=muted;ctx.font='700 '+Math.max(10,small*.82)+'px system-ui';ctx.fillText('GES '+rating+'   ·   '+pfStarString(club),x1+leftW*.36,y+h*.72);
-  ctx.fillStyle=blue;ctx.fillRect(x1+14,y+h*.84,leftW-28,Math.max(2,h*.008));
-  ctx.fillStyle=blue;ctx.font='900 '+Math.max(11,small*.95)+'px system-ui';ctx.fillText('SPIELTAG ÖFFNEN  ›',x1+14,y+h*.94);
-  ui.push({x:x1+leftW/2,y:y+h/2,w:leftW,h,fn:()=>mode='careerMatchday'});
-  // Team overview card.
-  card(x2,y,midW,h,'KADER & TAKTIK','TEAM MANAGEMENT');
-  ctx.fillStyle='#e7edf5';ctx.fillRect(x2+14,y+h*.39,midW-28,Math.max(9,h*.045));ctx.fillStyle='#25b65b';ctx.fillRect(x2+14,y+h*.39,(midW-28)*.88,Math.max(9,h*.045));
-  ctx.fillStyle=ink;ctx.font='800 '+Math.max(11,small*.95)+'px system-ui';ctx.textAlign='left';ctx.fillText('4-3-3   ·   ENERGIE 100%',x2+14,y+h*.53);
-  ctx.fillStyle=muted;ctx.font='700 '+Math.max(10,small*.82)+'px system-ui';ctx.fillText('VER '+rating+'     MIT '+Math.max(60,rating-1)+'     ANG '+Math.max(60,rating-3),x2+14,y+h*.65);
-  ctx.fillText(roster.length+' SPIELER IM KADER',x2+14,y+h*.76);
-  ctx.fillStyle=blue;ctx.font='900 '+Math.max(11,small*.95)+'px system-ui';ctx.fillText('KADER VERWALTEN  ›',x2+14,y+h*.94);
-  ui.push({x:x2+midW/2,y:y+h/2,w:midW,h,fn:()=>{careerRosterPage=0;mode='careerTeam'}});
-  // League snapshot.
-  card(x3,y,rightW,h,'WETTBEWERB','LIGA');
-  const rank=pfSortedTable(c).findIndex(r=>r.club===teamName)+1;
-  ctx.fillStyle=blue;ctx.font='900 '+Math.max(27,small*2.7)+'px system-ui';ctx.textAlign='left';ctx.fillText(rank?String(rank)+'.':'—',x3+14,y+h*.58);
-  ctx.fillStyle=muted;ctx.font='800 '+Math.max(10,small*.82)+'px system-ui';ctx.fillText('TABELLENPLATZ',x3+14,y+h*.70);
-  ctx.fillStyle=ink;ctx.font='800 '+Math.max(10,small*.9)+'px system-ui';ctx.fillText((pfSortedTable(c).find(r=>r.club===teamName)?.pts||0)+' PUNKTE',x3+14,y+h*.82);
-  ctx.fillStyle=blue;ctx.font='900 '+Math.max(10,small*.85)+'px system-ui';ctx.fillText('TABELLE ANSEHEN  ›',x3+14,y+h*.94);
-  ui.push({x:x3+rightW/2,y:y+h/2,w:rightW,h,fn:()=>{careerTablePage=0;mode='careerTable'}});
-  // Fixed bottom navigation: one clear route per destination.
-  const tabs=[['ÜBERSICHT',()=>mode='careerDashboard'],['TEAM',()=>{careerRosterPage=0;mode='careerTeam'}],['SPIELPLAN',()=>{careerTablePage=round;mode='careerFixtures'}],['TABELLE',()=>{careerTablePage=0;mode='careerTable'}]];
-  const tabW=vw/tabs.length;
-  tabs.forEach((t,i)=>{const xx=i*tabW;ctx.fillStyle=white;ctx.fillRect(xx,vh-navH,tabW,navH);ctx.strokeStyle=line;ctx.strokeRect(xx,vh-navH,tabW,navH);ctx.fillStyle=i===0?blue:muted;ctx.font='900 '+Math.max(10,small*.9)+'px system-ui';ctx.textAlign='center';ctx.fillText(t[0],xx+tabW/2,vh-navH/2+small*.3);ui.push({x:xx+tabW/2,y:vh-navH/2,w:tabW,h:navH,fn:t[1]});});
+  const navy='#080b35',blue='#193c91',red='#d51e2b',muted='#cbd0df',white='#f3f3f5',panel='#34385f',line='#555a80';
+  ctx.fillStyle=navy;ctx.fillRect(0,0,vw,vh);
+  const top=vh*.13,bar=vh*.075,margin=vw*.025,gap=vw*.014;
+  ctx.fillStyle=white;ctx.fillRect(0,0,vw,top);
+  ctx.fillStyle='#414141';ctx.font='900 '+Math.max(22,top*.48)+'px system-ui';ctx.textAlign='left';ctx.fillText('☰',margin,top*.68);
+  if(club)drawClubBadge(club,margin+top*.72,top*.5,top*.72);
+  ctx.fillStyle=red;ctx.font='900 '+Math.max(20,top*.42)+'px system-ui';ctx.fillText(teamName,margin+top*1.35,top*.62);
+  U(vw-margin-88,top*.5,160,Math.max(32,top*.66),'FORTFAHREN  ▶',()=>{mode='careerMatchday'});
+  ctx.fillStyle='#070927';ctx.fillRect(0,top,vw,bar);
+  ctx.fillStyle=white;ctx.font='800 '+Math.max(14,small*1.22)+'px system-ui';ctx.textAlign='center';ctx.fillText('JAHR 1 ('+c.season+')  -  WOCHE '+(round+1),vw*.5,top+bar*.64);
+  const y=top+bar+vh*.045,bottom=vh*.94,h=bottom-y;
+  const cols=[.39,.38,.20], widths=cols.map(v=>vw*v-gap),x1=margin,x2=x1+widths[0]+gap,x3=x2+widths[1]+gap;
+  const tile=(x,yy,w,hh,label,fn)=>{ctx.fillStyle=panel;ctx.fillRect(x,yy,w,hh);ctx.fillStyle='#4b5078';ctx.fillRect(x,yy,w,Math.max(28,hh*.20));ctx.fillStyle=white;ctx.font='900 '+Math.max(13,small*1.08)+'px system-ui';ctx.textAlign='left';ctx.fillText(label,x+14,yy+Math.max(20,hh*.14));ui.push({x:x+w/2,y:yy+hh/2,w,h:hh,fn});};
+  const rowGap=vh*.025,rowH=(h-rowGap)/2;
+  tile(x1,y,widths[0],rowH,'NÄCHSTES SPIEL',()=>mode='careerMatchday');
+  ctx.fillStyle=white;ctx.font='700 '+Math.max(12,small*.95)+'px system-ui';ctx.fillText('Spiel '+(c.played+1)+' von 34',x1+18,y+rowH*.36);
+  ctx.font='900 '+Math.max(17,small*1.35)+'px system-ui';ctx.fillText(opponent+'  ('+(isHome?'H':'A')+')',x1+18,y+rowH*.53);
+  ctx.fillStyle='#aeb8d4';ctx.font='800 '+Math.max(11,small*.85)+'px system-ui';ctx.fillText('VER: '+rating+'   MIT: '+Math.max(60,rating-1)+'   ANG: '+Math.max(60,rating-3),x1+18,y+rowH*.70);
+  if(club)drawClubBadge(club,x1+widths[0]*.82,y+rowH*.59,Math.min(rowH*.42,66));
+  tile(x2,y,widths[1],rowH,'TEAM MANAGEMENT',()=>{careerRosterPage=0;mode='careerTeam'});
+  ctx.fillStyle='#18dc38';ctx.fillRect(x2+18,y+rowH*.39,widths[1]*.34,6);
+  ctx.fillStyle=white;ctx.font='700 '+Math.max(12,small*.95)+'px system-ui';ctx.fillText('4-5-1  ·  ENERGIE: 100%',x2+18,y+rowH*.54);
+  ctx.fillStyle='#cbd0df';ctx.fillText('VER: '+rating+'   MIT: '+Math.max(60,rating+2)+'   ANG: '+Math.max(60,rating),x2+18,y+rowH*.69);
+  tile(x3,y,widths[2],rowH,'DAS TRAINING',()=>{mode='train'});
+  ctx.fillStyle=white;ctx.font='700 '+Math.max(12,small*.95)+'px system-ui';ctx.fillText('Trainingslevel',x3+14,y+rowH*.43);ctx.fillStyle='#f6c82d';ctx.fillText('★★★★☆',x3+14,y+rowH*.62);
+  const y2=y+rowH+rowGap,lower=rowH;
+  tile(x1,y2,widths[0],lower,'KALENDER',()=>{careerTablePage=round;mode='careerFixtures'});
+  const upcoming=c.schedule.slice(round+1,round+6).flat().filter(g=>g.home===teamName||g.away===teamName).slice(0,5);
+  upcoming.forEach((g,i)=>{const yy=y2+lower*.34+i*lower*.115;ctx.fillStyle=white;ctx.font='700 '+Math.max(10,small*.76)+'px system-ui';ctx.fillText('W '+(round+2+i)+'    '+(g.home===teamName?g.away:g.home),x1+18,yy);});
+  const half=(widths[1]-gap)/2;
+  tile(x2,y2,half,lower*.38,'TRANSFERS',()=>mode='careerTeam');ctx.fillStyle=white;ctx.font='800 '+Math.max(12,small*.9)+'px system-ui';ctx.fillText('Zugänge   ◀',x2+16,y2+lower*.30);
+  tile(x2+half+gap,y2,half,lower*.38,'TRANSFERS',()=>mode='careerTeam');ctx.fillText('Abgänge   ▶',x2+half+gap+16,y2+lower*.30);
+  tile(x2,y2+lower*.43,widths[1],lower*.57,'NACHRICHTEN & TRANSFERS',()=>mode='careerFixtures');ctx.fillStyle=white;ctx.font='700 '+Math.max(11,small*.84)+'px system-ui';ctx.fillText(c.news?.[0]||'Keine neuen Nachrichten',x2+16,y2+lower*.70,widths[1]-30);
+  tile(x3,y2,widths[2],lower,'SCOUTS',()=>mode='careerTeam');ctx.fillStyle=white;ctx.font='700 '+Math.max(11,small*.9)+'px system-ui';ctx.fillText('Alle Scouts zugewiesen',x3+14,y2+lower*.40);
   return;
  }
  if(mode==='careerMatchday'){
@@ -1142,7 +1133,16 @@ function drawCareerScreens(){
   const rows=pfSortedTable(c),x=vw*.12,w=vw*.76,y=vh*.23,rowH=Math.min(30,vh*.055);const headers=['#','VEREIN','SP','S','U','N','TORE','DIFF','PKT'];const widths=[.05,.39,.08,.07,.07,.07,.12,.08,.07];let xx=x;headers.forEach((h,i)=>{title(h,xx+(i===1?8:w*widths[i]/2),y,'left',small*.72);xx+=w*widths[i]});rows.forEach((r,i)=>{const yy=y+10+(i+1)*rowH;ctx.fillStyle=r.club===c.clubName?'rgba(255,207,54,.22)':i%2?'rgba(255,255,255,.07)':'rgba(255,255,255,.12)';ctx.fillRect(x,yy,w,rowH-2);const vals=[i+1,r.club,r.p,r.w,r.d,r.l,r.gf+':'+r.ga,r.gf-r.ga,r.pts];let q=x;vals.forEach((v,j)=>{title(String(v),q+(j===1?8:w*widths[j]/2),yy+rowH*.65,j===1?'left':'center',small*.72,w*widths[j]-.04*w);q+=w*widths[j]})});careerButton(vw*.5,vh*.91,Math.min(230,vw*.3),Math.max(30,vh*.06),'ZURÜCK ZUR KARRIERE',()=>mode='careerDashboard');careerButton(vw*.83,vh*.91,Math.min(180,vw*.22),Math.max(30,vh*.06),'SPIELPLAN',()=>mode='careerFixtures');return;
  }
  if(mode==='careerFixtures'){
-  const c=activeCareer;pfEnsureCareer(c);title('SPIELPLAN · BUNDESLIGA',vw/2,vh*.13,'center',Math.max(20,small*1.7));const r=Math.max(0,Math.min(33,careerTablePage));title('SPIELTAG '+(r+1),vw/2,vh*.22,'center',small);const games=c.schedule[r]||[];games.forEach((g,i)=>{const yy=vh*.30+i*vh*.055;title(g.home+'   '+(g.homeGoals===null?'– : –':g.homeGoals+' : '+g.awayGoals)+'   '+g.away,vw*.5,yy,'center',small*.82)});careerButton(vw*.28,vh*.91,Math.min(150,vw*.2),Math.max(28,vh*.055),'◀',()=>careerTablePage=Math.max(0,r-1),r===0);careerButton(vw*.5,vh*.91,Math.min(190,vw*.25),Math.max(28,vh*.055),'TABELLE',()=>mode='careerTable');careerButton(vw*.72,vh*.91,Math.min(150,vw*.2),Math.max(28,vh*.055),'▶',()=>careerTablePage=Math.min(33,r+1),r===33);return;
+  const c=activeCareer;if(!c){mode='careerSlots';return}pfEnsureCareer(c);
+  const r=Math.max(0,Math.min(33,careerTablePage)),games=c.schedule[r]||[],nav=vh*.14;
+  ctx.fillStyle='#080b35';ctx.fillRect(0,0,vw,vh);ctx.fillStyle='#f1f1f2';ctx.fillRect(0,0,vw,nav);
+  ctx.fillStyle='#333';ctx.font='900 '+Math.max(20,nav*.36)+'px system-ui';ctx.textAlign='left';ctx.fillText('☰',vw*.06,nav*.62);
+  ctx.fillStyle='#d21d2b';ctx.font='900 '+Math.max(20,nav*.34)+'px system-ui';ctx.fillText('🇩🇪  Bundesliga',vw*.15,nav*.48);
+  ctx.font='800 '+Math.max(11,nav*.17)+'px system-ui';ctx.fillText((r+1)+'. Spieltag - Spielplan',vw*.15,nav*.73);
+  U(vw*.78,nav*.5,54,nav*.58,'◀',()=>careerTablePage=Math.max(0,r-1),r===0);U(vw*.90,nav*.5,160,nav*.58,'FORTFAHREN  ▶',()=>mode='careerDashboard');
+  const top=nav+vh*.09,rowH=Math.min(vh*.085,(vh-top-vh*.07)/Math.max(9,games.length));
+  games.forEach((g,i)=>{const yy=top+i*rowH;ctx.fillStyle=i%2?'#c9c9cf':'#e4e4e7';ctx.fillRect(0,yy,vw,rowH-3);ctx.fillStyle='#191919';ctx.font='800 '+Math.max(12,rowH*.34)+'px system-ui';ctx.textAlign='right';ctx.fillText(g.home,vw*.44,yy+rowH*.58);ctx.textAlign='center';ctx.fillText('gg.',vw*.5,yy+rowH*.58);ctx.textAlign='left';ctx.fillText(g.away,vw*.57,yy+rowH*.58);ctx.fillStyle='#d21d2b';ctx.font='900 '+Math.max(11,rowH*.32)+'px system-ui';ctx.textAlign='center';ctx.fillText(g.homeGoals===null?'':' '+g.homeGoals+' : '+g.awayGoals+' ',vw*.5,yy+rowH*.88);});
+  U(vw*.12,vh*.92,150,Math.max(28,vh*.06),'ZURÜCK',()=>mode='careerDashboard');U(vw*.88,vh*.92,150,Math.max(28,vh*.06),'WEITER  ▶',()=>careerTablePage=Math.min(33,r+1),r===33);return;
  }
  if(mode==='careerTeam'){
   const c=activeCareer||careers[careers.length-1],club=pfClubByName(c?.clubName||c?.club),roster=pfRoster(club);if(!c||!club){mode='careerDashboard';return}pfEnsureCareer(c);
