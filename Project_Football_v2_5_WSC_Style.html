@@ -131,10 +131,11 @@ function createCareer(){const club=selectedCareerClub||PF_BUNDESLIGA_DATA.clubs[
 function openCareer(c){activeCareer=c;pfEnsureCareer(c);saveCareers();mode='careerDashboard'}
 function pfEnsurePlayableTeam(name){
  let idx=TEAMS.findIndex(t=>t.n===name);if(idx>=0)return idx;
- const club=pfClubByName(name),roster=pfRoster(club).slice().sort((a,b)=>(b.overall||70)-(a.overall||70)).slice(0,11);
- const fallback=TEAMS[0].pl;
+ const club=pfClubByName(name),roster=pfRoster(club);
+ const ids=roster.length>=11?pfDefaultLineup(roster):[];
+ const ordered=ids.map(id=>roster.find(p=>p.id===id)).filter(Boolean);
  const slots=['TW','LV','IV','IV','RV','DM','ZM','ZOM','LA','ST','RA'];
- const pl=slots.map((pos,i)=>{const p=roster[i];return p?[p.name||('Spieler '+(i+1)),p.number||i+1,p.overall||72]:[name+' · '+pos,(i+1)*2,Math.max(65,(pfClubStrength(club)||72)-(i===9?0:4))]});
+ const pl=slots.map((pos,i)=>{const p=ordered[i];return p?[p.name||('Spieler '+(i+1)),p.number||i+1,p.overall||72]:[name+' · '+pos,(i+1)*2,Math.max(65,(pfClubStrength(club)||72)-(i===9?0:4))]});
  const palette=club?.colors||['#286b45','#f4f4f4','#286b45'];
  TEAMS.push({n:name,s:PF_SHORT_LABEL(name),k:Array.isArray(palette)?palette:['#286b45','#f4f4f4','#286b45'],pl});
  return TEAMS.length-1;
