@@ -709,9 +709,32 @@ function ballUpdate(dt){
   for(const p of players){
    if(ball.owner)break;
    if(p.cooldown>0)continue;
-   const d=hypot(p.x-ball.x,p.y-ball.y);
-   if(d<(p.keeper?34:(p.team===0?25:21))&&hypot(ball.vx,ball.vy)<650){
-    if(p.keeper||d<17){if(p.keeper&&ball.lastTeam!==p.team&&hypot(ball.vx,ball.vy)>330)st.saves[p.team]++;ball.owner=p;ball.lastTeam=p.team;p.cooldown=.25;ball.receiver=null;ball.receiverUntil=0;break}
+   const speed=hypot(ball.vx,ball.vy),d=hypot(p.x-ball.x,p.y-ball.y);
+   if(p.keeper){
+    if(d<36&&speed<880){
+     if(ball.lastTeam!==p.team&&speed>330)st.saves[p.team]++;
+     ball.owner=p;ball.lastTeam=p.team;p.cooldown=.28;ball.receiver=null;ball.receiverUntil=0;ball.path=null;break;
+    }
+    continue;
+   }
+   // Give every outfield player a real first touch. The intended receiver has
+   // the largest control window; opponents can still step in and intercept.
+   const isReceiver=p===ball.receiver&&ball.receiverUntil>0;
+   const controlRadius=isReceiver?46:25+(p.ovr-70)*.10;
+   if(d<controlRadius&&speed<790){
+    ball.owner=p;ball.lastTeam=p.team;p.cooldown=.20;
+    ball.receiver=null;ball.receiverUntil=0;ball.path=null;
+    if(p.team===0&&isReceiver)st.pc[0]++;
+    break;
+   }
+   // Very fast balls are not glued to feet: a close contact cushions or
+   // glances the ball on, creating a loose-ball contest rather than tunnelling.
+   if(d<17&&speed>=790&&speed<1030){
+    const touch=cl((p.ovr-65)*.006,.12,.34);
+    if(Math.random()<touch){
+     ball.vx*=.58;ball.vy*=.58;ball.x+=Math.cos(p.angle)*5;ball.y+=Math.sin(p.angle)*5;
+     p.cooldown=.16;ball.receiver=null;ball.receiverUntil=0;
+    }
    }
   }
  }
