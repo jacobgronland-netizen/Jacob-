@@ -925,13 +925,14 @@ function drawPlayer(p){
  ctx.strokeStyle=sock;ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(-4,3);ctx.lineTo(lf,13);ctx.moveTo(4,3);ctx.lineTo(rf,rk);ctx.stroke();
  ctx.strokeStyle='#171717';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(lf,13);ctx.lineTo(lf-3+(a?0:ph*2),18);ctx.moveTo(rf,rk);ctx.lineTo(rf+3+(a?k*3:-ph*2),rk+5-(a?Math.abs(k)*2:0));ctx.stroke();
  ctx.translate(lx,ly);
- ctx.fillStyle=shorts;ctx.fillRect(-7,-3,14,7);
- ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(-9,-17,18,16,4);ctx.fill();
- const ay=shot?-9:-5;ctx.strokeStyle=shirt;ctx.lineWidth=4;ctx.beginPath();
+ ctx.fillStyle=shorts;ctx.strokeStyle='#101820';ctx.lineWidth=1.15;ctx.beginPath();ctx.roundRect(-7,-3,14,7,2);ctx.fill();ctx.stroke();
+ ctx.fillStyle=shirt;ctx.strokeStyle='rgba(12,20,28,.8)';ctx.lineWidth=1.25;ctx.beginPath();ctx.roundRect(-9,-17,18,16,4);ctx.fill();ctx.stroke();
+ const ay=shot?-9:-5;ctx.strokeStyle='rgba(12,20,28,.65)';ctx.lineWidth=5.5;ctx.beginPath();ctx.moveTo(-8,-14);ctx.lineTo(-12-(shot?4:0),ay+(shot?0:ph*4));ctx.moveTo(8,-14);ctx.lineTo(12+(shot?4:0),ay-(shot?0:ph*4));ctx.stroke();
+ ctx.strokeStyle=shirt;ctx.lineWidth=4;ctx.beginPath();
  ctx.moveTo(-8,-14);ctx.lineTo(-12-(shot?4:0),ay+(shot?0:ph*4));
  if(shield){ctx.moveTo(8,-14);ctx.lineTo(17,-9);ctx.lineTo(20,-5);}else{ctx.moveTo(8,-14);ctx.lineTo(12+(shot?4:0),ay-(shot?0:ph*4));}ctx.stroke();
- ctx.fillStyle='#d9a77f';ctx.fillRect(-2,-20,4,4);ctx.beginPath();ctx.arc(0,-24,6.2,0,Math.PI*2);ctx.fill();
- ctx.fillStyle=p.index%3===0?'#34251e':'#211a17';ctx.beginPath();ctx.arc(0,-26,6,Math.PI,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#d9a77f';ctx.fillRect(-2,-20,4,4);ctx.beginPath();ctx.arc(0,-24,6.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#5e382b';ctx.lineWidth=.8;ctx.stroke();
+ ctx.fillStyle=p.index%3===0?'#34251e':'#211a17';ctx.beginPath();ctx.arc(0,-26,6,Math.PI,Math.PI*2);ctx.fill();ctx.strokeStyle='#100f0e';ctx.lineWidth=.65;ctx.stroke();
  ctx.fillStyle=shirt==='#f4f4f2'||shirt==='#fde100'||shirt==='#f3d02f'?'#111':'#fff';ctx.font='bold 6px system-ui';ctx.textAlign='center';ctx.fillText(String(p.number),0,-7);
  ctx.restore();
 }
