@@ -368,7 +368,7 @@ function userMove(dt){
   if(u>.72&&ball.owner===controlled){ball.lift=0}
   return;
  }
- const sprint=sprintHeld&&stamina>.02&&hypot(stick.dx,stick.dy)>.08;
+ const sprint=sprintHeld&&stamina>.02;
  stamina=cl(stamina+(sprint?-.24:.12)*dt,0,1);
  const dr=dribHeld&&ball.owner===controlled&&!sprint;controlled.drib=dr;
  // Close control should change the rhythm and touch distance, not punish the player with a huge speed cut.
@@ -388,7 +388,7 @@ function userMove(dt){
   const dx=target.x-controlled.x,dy=target.y-controlled.y,d=hypot(dx,dy)||1;
   moveToward(controlled,controlled.x+dx/d*245,controlled.y+dy/d*245,245,dt);
  }else{
-  moveToward(controlled,controlled.x+stick.dx*speed,controlled.y+stick.dy*speed,speed,dt);
+  controlled.vx=controlled.vy=0;
  }
  if(ball.owner===controlled){
   const pressure=nearestOpponent(controlled);
@@ -1002,10 +1002,7 @@ function drawHUD(){
  // stamina
  ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(16,14,110,7);ctx.fillStyle='#e7d34b';ctx.fillRect(16,14,110*stamina,7);
  ctx.font='10px system-ui';ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText('AUSDAUER',16,34);
- // joystick
- const jx=stick.id!==null?stick.baseX:Math.max(66,vw*.105),jy=stick.id!==null?stick.baseY:vh-72;
- ctx.strokeStyle='rgba(255,255,255,.24)';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(jx,jy,43,0,Math.PI*2);ctx.stroke();
- ctx.fillStyle='rgba(255,255,255,.16)';ctx.beginPath();ctx.arc(stick.id!==null?stick.x:jx,stick.id!==null?stick.y:jy,19,0,Math.PI*2);ctx.fill();
+ // Pitch-native controls: no permanent virtual joystick; tap and swipe directly on the field.
  const attacking=ball.owner&&ball.owner.team===0;
  if(attacking){
   button(vw-39,vh-39,52,36,'PASS','');
@@ -1020,7 +1017,7 @@ function drawHUD(){
  }
  if(swipe&&swipe.pts&&swipe.pts.length>1){ctx.strokeStyle='#ffe45c';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(swipe.pts[0].x,swipe.pts[0].y);for(const q of swipe.pts)ctx.lineTo(q.x,q.y);ctx.stroke()}
  ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='10px system-ui';ctx.textAlign='right';
- ctx.fillText(attacking?'WISCHEN = SCHUSS':'VERTEIDIGUNG',vw-58,18);button(vw-24,28,38,34,'II');
+ ctx.fillText(attacking?'TIPPEN: LAUFEN · WISCHEN: PASS / SCHUSS':'TIPPEN: SPIELERWECHSEL · WISCHEN: GRÄTSCHE',vw-58,18);button(vw-24,28,38,34,'II');
 }
 function overlay(title,line1,line2){
  ctx.fillStyle='rgba(0,0,0,.68)';ctx.fillRect(0,0,vw,vh);
@@ -1574,24 +1571,34 @@ function pointerDown(e){
  }
  const tappedTeammate=nearestPlayerAt(x,y,0);
  if(attacking&&tappedTeammate&&tappedTeammate!==ball.owner){handlePitchTap(x,y);return}
- if(x<vw*.48&&stick.id===null){stick.id=e.pointerId;stick.baseX=x;stick.baseY=y;stick.x=x;stick.y=y;stick.dx=stick.dy=0}
- else if(!swipe)swipe={id:e.pointerId,x0:x,y0:y,x,y,t:performance.now(),pts:[{x,y}]};
+ if(!swipe)swipe={id:e.pointerId,x0:x,y0:y,x,y,t:performance.now(),pts:[{x,y}]};
 }
 function pointerMove(e){
  const pxy=pointerXY(e),x=pxy.x,y=pxy.y;
- if(e.pointerId===stick.id){stick.x=x;stick.y=y;let dx=x-stick.baseX,dy=y-stick.baseY,l=hypot(dx,dy),m=Math.min(1,l/48);if(l){stick.dx=dx/l*m;stick.dy=dy/l*m}}
  if(swipe&&e.pointerId===swipe.id){swipe.x=x;swipe.y=y;const last=swipe.pts[swipe.pts.length-1];if(!last||hypot(x-last.x,y-last.y)>5)swipe.pts.push({x,y})}
 }
 function pointerUp(e){
- if(e.pointerId===stick.id){
-  if(hypot(stick.x-stick.baseX,stick.y-stick.baseY)<14&&(mode==='play'||mode==='decision'))handlePitchTap(stick.baseX,stick.baseY);
-  stick.id=null;stick.dx=stick.dy=0;
- }
  pressHeld=false;
  if(swipe&&e.pointerId===swipe.id){
   const moved=hypot(swipe.x-swipe.x0,swipe.y-swipe.y0);
-  if(moved<14){if(mode==='play'||mode==='decision')handlePitchTap(swipe.x,swipe.y)}
-  else if(ball.owner===controlled)shoot();else if(!ball.owner)tackle();
+  if(moved<18){if(mode==='play'||mode==='decision')handlePitchTap(swipe.x,swipe.y)}
+  else if(ball.owner===controlled&&controlled&&controlled.team===0){
+   const end=screenToWorld(swipe.x,swipe.y);
+   if(end.x>WORLD.pitchRight-520&&swipe.x>swipe.x0+18)shoot();
+   else{
+    const dx=end.x-controlled.x,dy=end.y-controlled.y,d=hypot(dx,dy)||1;
+    const power=cl(455+moved*1.25,480,760);
+    let receiver=null,best=1e9;
+    for(const q of players)if(q.team===0&&q!==controlled&&!q.keeper){
+     const score=hypot(q.x-end.x,q.y-end.y)+Math.max(0,controlled.x-q.x)*.18;
+     if(score<best){best=score;receiver=q}
+    }
+    controlled.act={k:'pass',t:0,d:.3};st.pa[0]++;kick(controlled,dx,dy,power);
+    if(receiver){controlled=receiver;receiver.receiveUntil=2.1;receiver.receiveTarget={x:end.x,y:end.y};receiver.runTarget={x:end.x,y:end.y,until:1.45};ball.receiver=receiver;ball.receiverUntil=2.1}
+    setpiece=null;manualMoveTarget=null;
+   }
+  }else if(ball.owner&&ball.owner.team===1){tackle()}
+  else if(!ball.owner){tackle()}
   swipe=null;
  }
  sprintHeld=false;
