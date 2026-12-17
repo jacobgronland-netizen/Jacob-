@@ -1452,14 +1452,34 @@ function screenToWorld(x,y){return {x:cl((x-vw/2)/scale+camera.x,20,WORLD.w-20),
 function nearestPlayerAt(x,y,team){let best=null,bd=1e9;for(const p of players){if(team!==undefined&&p.team!==team)continue;const q=worldToScreen(p.x,p.y),d=hypot(q[0]-x,q[1]-y);if(d<bd){bd=d;best=p}}return bd<Math.max(25,34*scale)?best:null}
 function passToPlayer(target,cross=false){
  const p=controlled;if(!p||ball.owner!==p||!target||target.team!==0||target===p)return;
- let tx=target.x+target.vx*.35,ty=target.y+target.vy*.35;
- if(cross){tx=cl(target.x+120,40,WORLD.w-40);ty=cl(target.y+rand(-45,45),35,WORLD.h-35)}
- st.pa[0]++;p.act={k:'pass',t:0,d:.3};kick(p,tx-p.x,ty-p.y,cross?610:455,cross?0:0);
- controlled=target;target.receiveUntil=2;target.receiveTarget={x:tx,y:ty};target.runTarget=cross?{x:tx,y:ty,until:1.6}:null;
- ball.receiver=target;ball.receiverUntil=2;setpiece=null;manualMoveTarget=null;mode='play';
+ // Aim at the receiver's moving lane, not only the position where he was tapped.
+ const lead=cross?.58:.34;
+ let tx=target.x+target.vx*lead,ty=target.y+target.vy*lead;
+ if(cross){
+  tx=cl(Math.max(target.x+115,target.x+target.vx*.8),40,WORLD.w-40);
+  ty=cl(target.y+target.vy*.55+rand(-30,30),35,WORLD.h-35);
+ }
+ st.pa[0]++;p.act={k:'pass',t:0,d:.3};kick(p,tx-p.x,ty-p.y,cross?610:455);
+ controlled=target;
+ target.receiveUntil=2.25;
+ target.receiveTarget={x:tx,y:ty};
+ target.runTarget={x:tx,y:ty,until:cross?1.8:1.1};
+ target.angle=Math.atan2(ty-target.y,tx-target.x);
+ ball.receiver=target;ball.receiverUntil=2.25;
+ setpiece=null;manualMoveTarget=null;mode='play';
 }
 function handlePitchTap(x,y){
  const teammate=nearestPlayerAt(x,y,0);
+ // Defending: tapping one of our own players switches control immediately.
+ // This makes manual defender selection reliable instead of sending the
+ // currently selected defender toward an unrelated pitch coordinate.
+ if(teammate&&(!ball.owner||ball.owner.team===1)){
+  controlled=teammate;
+  switchCooldown=.8;
+  manualMoveTarget=null;
+  pressHeld=false;
+  return true;
+ }
  if(ball.owner&&ball.owner.team===0){
   if(teammate&&teammate!==ball.owner){
    const now=performance.now(),isDouble=lastPitchTarget===teammate&&now-lastPitchTap<380;
