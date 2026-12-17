@@ -1197,7 +1197,7 @@ function drawCareerScreens(){
     ui.push({x,y,w:rad*2.7,h:rad*2.7,fn:()=>{if(selectedCareerPlayer){const from=c.lineupIds.indexOf(selectedCareerPlayer);if(from>=0){c.lineupIds[from]=pl.id;c.lineupIds[i]=selectedCareerPlayer}else if(benchMode){c.lineupIds[i]=selectedCareerPlayer}selectedCareerPlayer=null;saveCareers()}else selectedCareerPlayer=pl.id}});
   };
   slots.forEach((sl,i)=>{const pl=roster.find(p=>p.id===c.lineupIds[i]);if(pl)drawPlayer(pl,sl,i)});
-  const bx=portrait?vw*.05:vw*.65,by=portrait?areaY+areaH+vh*.012:areaY+vh*.03,bw=portrait?vw*.90:vw*.29,bh=portrait?vh*.18:areaH*.92;
+  const bx=portrait?vw*.05:vw*.65,by=portrait?areaY+areaH+vh*.012:areaY+vh*.03,bw=portrait?vw*.90:vw*.29,bh=portrait?vh*.145:areaH*.92;
   ctx.fillStyle='#aeb0bb';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=white;ctx.fillRect(bx,by,bw,vh*.055);ctx.fillStyle='#14143b';ctx.font='900 '+Math.max(13,small*1.05)+'px system-ui';ctx.textAlign='center';ctx.fillText('AUSWECHSELSPIELER',bx+bw*.5,by+vh*.039);
   const cols=portrait?4:3,cellW=bw/cols,cellH=portrait?bh/Math.max(2,Math.ceil(Math.min(bench.length,12)/cols)):Math.min(vh*.14,bh/Math.max(3,Math.ceil(bench.length/cols)));
   bench.slice(0,12).forEach((pl,i)=>{const col=i%cols,row=Math.floor(i/cols),cx=bx+cellW*(col+.5),cy=by+vh*.12+row*cellH;drawPlayer(pl,[pl.position||'—',0,0],c.lineupIds.findIndex(id=>!id),true,cx,cy)});
