@@ -1063,52 +1063,53 @@ function drawCareerScreens(){
   const c=activeCareer||careers[careers.length-1];if(!c){mode='careerSlots';return}pfEnsureCareer(c);
   const club=PF_BUNDESLIGA_DATA.clubs.find(x=>x.name===c.clubName||x.name===c.club),round=Math.min(33,Math.max(0,c.week-1)),games=c.schedule[round]||[],next=games.find(g=>g.home===c.clubName||g.away===c.club),isHome=next?.home===c.clubName,opponent=next?(isHome?next.away:next.home):'Saison beendet';
   const roster=pfRoster(club),rating=pfClubStrength(club),teamName=c.clubName||c.club;
-  const portrait=vh>vw,margin=vw*.045,headerH=vh*.105,navH=vh*.075;
-  const navy='#07102e',red='#d51f32',paper='#f2f2f4',ink='#242633',muted='#777b88';
+  const portrait=vh>vw,margin=vw*.045,headerH=Math.max(54,vh*.105),navH=Math.max(48,vh*.085);
+  const ink='#20252b',muted='#737b83',red='#d52232',green='#277b45',paper='#f2f3f4';
   ctx.fillStyle=paper;ctx.fillRect(0,0,vw,vh);
   ctx.fillStyle='#fff';ctx.fillRect(0,0,vw,headerH);
-  ctx.fillStyle='#242633';ctx.textAlign='left';ctx.font='900 '+Math.max(22,headerH*.42)+'px system-ui';ctx.fillText('☰',margin,headerH*.66);
-  if(club)drawClubBadge(club,margin+headerH*.67,headerH*.5,headerH*.67);
-  ctx.fillStyle=red;ctx.font='900 '+Math.max(17,headerH*.31)+'px system-ui';ctx.fillText(teamName,margin+headerH*1.12,headerH*.57, vw*.56);
-  ctx.fillStyle=navy;ctx.fillRect(0,headerH,vw,navH);
-  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='800 '+Math.max(12,navH*.34)+'px system-ui';ctx.fillText('SAISON '+c.season+'     ·     SPIELTAG '+(round+1)+' / 34',vw*.5,headerH+navH*.63);
-  const top=headerH+navH+vh*.025,bottom=vh*.91,gap=vw*.025,contentW=vw-2*margin;
-  const card=(x,y,w,h,label,fn,accent=red)=>{ctx.fillStyle='#fff';ctx.fillRect(x,y,w,h);ctx.fillStyle=accent;ctx.fillRect(x,y,Math.max(5,w*.018),h);ctx.fillStyle=ink;ctx.textAlign='left';ctx.font='900 '+Math.max(12,Math.min(17,h*.17))+'px system-ui';ctx.fillText(label,x+14,y+Math.max(22,h*.23),w-24);ui.push({x:x+w/2,y:y+h/2,w,h,fn})};
+  if(club)drawClubBadge(club,margin+headerH*.48,headerH*.49,headerH*.62);
+  ctx.fillStyle=ink;ctx.textAlign='left';ctx.font='900 '+Math.max(17,headerH*.32)+'px system-ui';ctx.fillText(teamName,margin+headerH*.95,headerH*.47,vw*.66);
+  ctx.fillStyle=muted;ctx.font='700 '+Math.max(9,headerH*.15)+'px system-ui';ctx.fillText('VEREINSZENTRALE',margin+headerH*.96,headerH*.72);
+  ctx.fillStyle=red;ctx.fillRect(0,headerH,vw,4);
+  const ribbonY=headerH+4,ribbonH=Math.max(34,vh*.062);
+  ctx.fillStyle='#20252b';ctx.fillRect(0,ribbonY,vw,ribbonH);
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='800 '+Math.max(11,ribbonH*.31)+'px system-ui';
+  ctx.fillText('SAISON '+c.season+'     |     SPIELTAG '+(round+1)+' / 34',vw*.5,ribbonY+ribbonH*.63);
+  const contentTop=ribbonY+ribbonH+vh*.025,contentBottom=vh-navH-vh*.025,contentH=contentBottom-contentTop,gap=Math.max(9,vh*.016);
+  const panel=(x,y,w,h,heading,accent=red,fn=null)=>{
+   ctx.fillStyle='#fff';ctx.fillRect(x,y,w,h);ctx.fillStyle=accent;ctx.fillRect(x,y,4,h);
+   ctx.fillStyle=muted;ctx.textAlign='left';ctx.font='800 '+Math.max(9,Math.min(12,h*.13))+'px system-ui';ctx.fillText(heading,x+13,y+Math.max(17,h*.22),w-22);
+   if(fn)ui.push({x:x+w/2,y:y+h/2,w,h,fn});
+  };
+  const nav=[['ÜBERSICHT',()=>mode='careerDashboard'],['TEAM',()=>{careerRosterPage=0;mode='careerTeam'}],['SPIELPLAN',()=>{careerTablePage=round;mode='careerFixtures'}],['TABELLE',()=>{careerTablePage=0;mode='careerTable'}]];
   if(portrait){
-   const colW=(contentW-gap)/2,rowGap=vh*.018,rowH=Math.min(vh*.145,(bottom-top-rowGap*2)/3);
-   card(margin,top,colW,rowH,'NÄCHSTES SPIEL',()=>mode='careerMatchday');
-   ctx.fillStyle=ink;ctx.font='900 '+Math.max(16,rowH*.19)+'px system-ui';ctx.fillText(opponent,margin+14,top+rowH*.56,colW-26);
-   ctx.fillStyle=muted;ctx.font='700 '+Math.max(10,rowH*.11)+'px system-ui';ctx.fillText(isHome?'HEIMSPIEL':'AUSWÄRTS',margin+14,top+rowH*.78);
-   card(margin+colW+gap,top,colW,rowH,'TEAM',()=>{careerRosterPage=0;mode='careerTeam'},'#228b46');
-   ctx.fillStyle=ink;ctx.font='900 '+Math.max(20,rowH*.25)+'px system-ui';ctx.fillText(String(rating),margin+colW+gap+14,top+rowH*.62);
-   ctx.fillStyle=muted;ctx.font='700 '+Math.max(10,rowH*.11)+'px system-ui';ctx.fillText('KADERSTÄRKE',margin+colW+gap+14,top+rowH*.80);
-   const y2=top+rowH+rowGap;
-   card(margin,y2,colW,rowH,'TRAINING',()=>mode='train','#2485bd');ctx.fillStyle=ink;ctx.font='800 '+Math.max(12,rowH*.15)+'px system-ui';ctx.fillText('Trainingseinheit',margin+14,y2+rowH*.60);
-   card(margin+colW+gap,y2,colW,rowH,'KALENDER',()=>{careerTablePage=round;mode='careerFixtures'},'#2485bd');ctx.fillStyle=ink;ctx.font='800 '+Math.max(12,rowH*.15)+'px system-ui';ctx.fillText('Spielplan ansehen',margin+colW+gap+14,y2+rowH*.60);
-   const y3=y2+rowH+rowGap;
-   card(margin,y3,colW,rowH,'TABELLE',()=>{careerTablePage=0;mode='careerTable'},'#d6a52c');ctx.fillStyle=ink;ctx.font='800 '+Math.max(12,rowH*.15)+'px system-ui';ctx.fillText('Ligaübersicht',margin+14,y3+rowH*.60);
-   card(margin+colW+gap,y3,colW,rowH,'TRANSFERS',()=>mode='careerTeam','#d6a52c');ctx.fillStyle=ink;ctx.font='800 '+Math.max(12,rowH*.15)+'px system-ui';ctx.fillText('Kader verwalten',margin+colW+gap+14,y3+rowH*.60);
-   const newsY=y3+rowH+rowGap,newsH=Math.max(36,bottom-newsY);
-   card(margin,newsY,contentW,newsH,'VEREINSNACHRICHTEN',()=>mode='careerFixtures','#777b88');
-   ctx.fillStyle=muted;ctx.font='700 '+Math.max(10,newsH*.18)+'px system-ui';ctx.fillText(c.news?.[0]||'Keine neuen Nachrichten',margin+14,newsY+newsH*.68,contentW-28);
-  } else {
-   const gapX=vw*.018,colW=(contentW-gapX*2)/3,rowH=(bottom-top-vh*.025)/2;
-   card(margin,top,colW,rowH,'NÄCHSTES SPIEL',()=>mode='careerMatchday');
-   ctx.fillStyle=ink;ctx.font='900 '+Math.max(17,rowH*.17)+'px system-ui';ctx.fillText(opponent,margin+14,top+rowH*.50,colW-22);
-   ctx.fillStyle=muted;ctx.font='700 '+Math.max(11,rowH*.11)+'px system-ui';ctx.fillText(isHome?'HEIMSPIEL':'AUSWÄRTS',margin+14,top+rowH*.72);
-   card(margin+colW+gapX,top,colW,rowH,'TEAM MANAGEMENT',()=>{careerRosterPage=0;mode='careerTeam'},'#228b46');
-   ctx.fillStyle=ink;ctx.font='900 '+Math.max(22,rowH*.24)+'px system-ui';ctx.fillText('4-5-1',margin+colW+gapX+14,top+rowH*.56);
-   ctx.fillStyle=muted;ctx.font='700 '+Math.max(11,rowH*.11)+'px system-ui';ctx.fillText('Kader '+rating,margin+colW+gapX+14,top+rowH*.73);
-   card(margin+(colW+gapX)*2,top,colW,rowH,'TRAINING',()=>mode='train','#2485bd');
-   const y2=top+rowH+vh*.025;
-   card(margin,y2,colW,rowH,'KALENDER',()=>{careerTablePage=round;mode='careerFixtures'},'#2485bd');
-   card(margin+colW+gapX,y2,colW,rowH,'TRANSFERS',()=>mode='careerTeam','#d6a52c');
-   card(margin+(colW+gapX)*2,y2,colW,rowH,'TABELLE & NEWS',()=>{careerTablePage=0;mode='careerTable'},'#777b88');
+   const x=margin,w=vw-2*margin,fixtureH=Math.min(contentH*.29,Math.max(116,vh*.19));
+   panel(x,contentTop,w,fixtureH,'NÄCHSTES SPIEL',red,()=>mode='careerMatchday');
+   ctx.fillStyle=ink;ctx.textAlign='center';ctx.font='900 '+Math.max(17,fixtureH*.18)+'px system-ui';
+   ctx.fillText(isHome?'HEIMSPIEL':'AUSWÄRTS',vw*.5,contentTop+fixtureH*.49);
+   ctx.font='900 '+Math.max(19,fixtureH*.22)+'px system-ui';ctx.fillText(opponent,vw*.5,contentTop+fixtureH*.73,w-24);
+   ctx.fillStyle=muted;ctx.font='700 '+Math.max(10,fixtureH*.10)+'px system-ui';ctx.fillText('TIPPE FÜR SPIELTAG & ANSTOSS',vw*.5,contentTop+fixtureH*.91);
+   const listY=contentTop+fixtureH+gap,listH=contentBottom-listY,rows=4,rowGap=Math.max(6,vh*.009),rowH=(listH-rowGap*(rows-1))/rows;
+   const items=[
+    ['TEAM MANAGEMENT','Aufstellung · Kader · Ersatzbank',green,()=>{careerRosterPage=0;mode='careerTeam'}],
+    ['TRAINING','Spieler entwickeln und trainieren','#277eae',()=>mode='train'],
+    ['SPIELPLAN','Alle Begegnungen der Saison','#277eae',()=>{careerTablePage=round;mode='careerFixtures'}],
+    ['LIGA-TABELLE','Platzierung und Statistiken','#bd9228',()=>{careerTablePage=0;mode='careerTable'}]
+   ];
+   items.forEach((it,i)=>{const y=listY+i*(rowH+rowGap);panel(x,y,w,rowH,it[0],it[2],it[3]);ctx.fillStyle=ink;ctx.font='800 '+Math.max(11,Math.min(15,rowH*.22))+'px system-ui';ctx.fillText(it[1],x+13,y+rowH*.68,w-26);ctx.fillStyle=muted;ctx.textAlign='right';ctx.font='900 '+Math.max(16,rowH*.32)+'px system-ui';ctx.fillText('›',x+w-15,y+rowH*.66);});
+  }else{
+   const colGap=gap,colW=(vw-2*margin-colGap*2)/3,rowH=(contentH-gap)/2;
+   panel(margin,contentTop,colW,rowH,'NÄCHSTES SPIEL',red,()=>mode='careerMatchday');
+   ctx.fillStyle=ink;ctx.textAlign='left';ctx.font='900 '+Math.max(17,rowH*.16)+'px system-ui';ctx.fillText(opponent,margin+14,contentTop+rowH*.52,colW-24);
+   ctx.fillStyle=muted;ctx.font='700 '+Math.max(10,rowH*.1)+'px system-ui';ctx.fillText(isHome?'HEIMSPIEL':'AUSWÄRTS',margin+14,contentTop+rowH*.72);
+   const items=[['TEAM MANAGEMENT','Kader & Aufstellung',green,()=>{careerRosterPage=0;mode='careerTeam'}],['TRAINING','Spieler entwickeln','#277eae',()=>mode='train'],['SPIELPLAN','Saisontermine','#277eae',()=>{careerTablePage=round;mode='careerFixtures'}],['LIGA-TABELLE','Platzierung','#bd9228',()=>{careerTablePage=0;mode='careerTable'}],['TRANSFERS','Kader verwalten','#bd9228',()=>mode='careerTeam']];
+   items.forEach((it,i)=>{const col=i%2,row=Math.floor(i/2),x=margin+col*(colW+colGap),y=contentTop+row*(rowH+gap);panel(x,y,colW,rowH,it[0],it[2],it[3]);ctx.fillStyle=ink;ctx.font='800 '+Math.max(12,rowH*.12)+'px system-ui';ctx.fillText(it[1],x+14,y+rowH*.55,colW-26)});
+   panel(margin+(colW+colGap)*2,contentTop,colW,rowH,'KADERSTÄRKE',green,()=>{careerRosterPage=0;mode='careerTeam'});
+   ctx.fillStyle=ink;ctx.font='900 '+Math.max(25,rowH*.27)+'px system-ui';ctx.fillText(String(rating),margin+(colW+colGap)*2+14,contentTop+rowH*.56);
+   ctx.fillStyle=muted;ctx.font='700 '+Math.max(10,rowH*.1)+'px system-ui';ctx.fillText('GESAMTBEWERTUNG',margin+(colW+colGap)*2+14,contentTop+rowH*.75);
   }
-  // Persistent bottom navigation, with large touch targets.
-  ctx.fillStyle=navy;ctx.fillRect(0,vh-navH,vw,navH);
-  const nav=[['ÜBERSICHT',()=>mode='careerDashboard'],['TEAM',()=>mode='careerTeam'],['SPIELPLAN',()=>{careerTablePage=round;mode='careerFixtures'}],['TABELLE',()=>{careerTablePage=0;mode='careerTable'}]];
-  nav.forEach((n,i)=>{const w=vw/4,x=i*w;ctx.fillStyle=i===0?'#fff':'#cbd2e4';ctx.font='900 '+Math.max(10,navH*.19)+'px system-ui';ctx.textAlign='center';ctx.fillText(n[0],x+w/2,vh-navH*.42);ui.push({x:x+w/2,y:vh-navH/2,w,h:navH,fn:n[1]})});
+  ctx.fillStyle='#20252b';ctx.fillRect(0,vh-navH,vw,navH);
+  nav.forEach((n,i)=>{const w=vw/4,x=i*w;ctx.fillStyle=i===0?'#fff':'#c4cbd0';ctx.textAlign='center';ctx.font='900 '+Math.max(9,navH*.2)+'px system-ui';ctx.fillText(n[0],x+w/2,vh-navH*.42);ui.push({x:x+w/2,y:vh-navH/2,w,h:navH,fn:n[1]})});
   return;
  }
  if(mode==='careerMatchday'){
