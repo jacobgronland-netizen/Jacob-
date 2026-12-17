@@ -1331,73 +1331,43 @@ function drawEnd(){
 function drawIntro(){
  const t=introTime,progress=Math.min(1,t/7.8),ease=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
  ctx.fillStyle='#102b20';ctx.fillRect(0,0,vw,vh);
- // A clear, top-down 2D pitch: the goal is attached to the goal line and stays inside the field.
  const L=vw*.055,R=vw*.945,T=vh*.12,B=vh*.88,W=R-L,H=B-T;
  ctx.fillStyle='#3d9b48';ctx.fillRect(L,T,W,H);
  for(let i=0;i<10;i++){ctx.fillStyle=i%2?'rgba(255,255,255,.035)':'rgba(0,0,0,.035)';ctx.fillRect(L+i*W/10,T,W/10,H)}
  ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2.2;ctx.strokeRect(L,T,W,H);
- ctx.beginPath();ctx.moveTo(L+W*.5,T);ctx.lineTo(L+W*.5,B);ctx.stroke();
- ctx.beginPath();ctx.arc(L+W*.5,T+H*.5,H*.105,0,Math.PI*2);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(L+W*.5,T);ctx.lineTo(L+W*.5,B);ctx.stroke();ctx.beginPath();ctx.arc(L+W*.5,T+H*.5,H*.105,0,Math.PI*2);ctx.stroke();
  const goalLine=R-W*.105,boxY=T+H*.19,boxH=H*.62,sixY=T+H*.34,sixH=H*.32;
- ctx.strokeRect(goalLine,boxY,W*.105,boxH);ctx.strokeRect(R-W*.045,sixY,W*.045,sixH);
- ctx.beginPath();ctx.arc(goalLine,T+H*.5,H*.075,Math.PI*.5,Math.PI*1.5);ctx.stroke();
- // Goal frame and net are drawn on the pitch, directly on the end line (not behind the field).
- ctx.fillStyle='rgba(235,247,255,.18)';ctx.fillRect(R-W*.055,T+H*.39,W*.055,H*.22);
- ctx.strokeStyle='#f7fbff';ctx.lineWidth=5;ctx.strokeRect(R-W*.055,T+H*.39,W*.055,H*.22);
+ ctx.strokeRect(goalLine,boxY,W*.105,boxH);ctx.strokeRect(R-W*.045,sixY,W*.045,sixH);ctx.beginPath();ctx.arc(goalLine,T+H*.5,H*.075,Math.PI*.5,Math.PI*1.5);ctx.stroke();
+ ctx.fillStyle='rgba(235,247,255,.18)';ctx.fillRect(R-W*.055,T+H*.39,W*.055,H*.22);ctx.strokeStyle='#f7fbff';ctx.lineWidth=5;ctx.strokeRect(R-W*.055,T+H*.39,W*.055,H*.22);
  for(let k=1;k<6;k++){const x=R-W*.055+W*.055*k/6;ctx.strokeStyle='rgba(255,255,255,.38)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,T+H*.39);ctx.lineTo(x,T+H*.61);ctx.stroke()}
  for(let k=1;k<5;k++){const y=T+H*(.39+.22*k/5);ctx.beginPath();ctx.moveTo(R-W*.055,y);ctx.lineTo(R,y);ctx.stroke()}
- const contact=ease((t-2.35)/.8),flight=ease((t-3.05)/1.15),land=ease((t-4.2)/.55);
- const hipX=L+W*(.54+contact*.045),hipY=T+H*(.53-contact*.055);
- // Ball starts just above the striker's raised boot. It only travels after the visible kick contact.
- const startBX=hipX+W*.043,startBY=hipY-H*.052;
- const goalBX=R-W*.025,goalBY=T+H*.50;
- const bx=startBX+(goalBX-startBX)*flight,by=startBY+(goalBY-startBY)*flight-Math.sin(flight*Math.PI)*H*.12;
- // Ball shadow and ball.
- ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(bx+4,by+7,Math.max(5,vh*.012),Math.max(2,vh*.006),0,0,Math.PI*2);ctx.fill();
- ctx.save();ctx.translate(bx,by);ctx.rotate(t*7);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,Math.max(7,vh*.018),0,Math.PI*2);ctx.fill();ctx.strokeStyle='#18202a';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.moveTo(-7,-3);ctx.lineTo(7,3);ctx.moveTo(-3,7);ctx.lineTo(3,-7);ctx.stroke();ctx.restore();
- // Bicycle kick: player jumps backwards, becomes horizontal, scissors the legs, and the raised boot meets the ball.
- const jump=ease((t-1.25)/.72),strike=ease((t-2.45)/.42);
- const fall=ease((t-3.2)/.85);
- const px=L+W*(.46+jump*.075),py=T+H*(.60-jump*.13+fall*.105);
- ctx.save();ctx.translate(px,py);
- ctx.globalAlpha=1;
- // airborne torso, rotating from upright to horizontal, then landing.
- ctx.rotate(-jump*.12+fall*.34);
- const skin='#d8a47f',shirt='#f5f6f7',shorts='#202b3b',boot='#17202c';
- // head and neck at the left end of the body
- ctx.fillStyle=skin;ctx.beginPath();ctx.arc(-W*.022,0,Math.max(7,vh*.022),0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#20202a';ctx.beginPath();ctx.arc(-W*.025,-vh*.004,Math.max(7,vh*.022),Math.PI,Math.PI*2);ctx.fill();
- // shoulders / torso
- ctx.strokeStyle=shirt;ctx.lineWidth=Math.max(13,vh*.052);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-W*.012,0);ctx.lineTo(W*.027,0);ctx.stroke();
- ctx.strokeStyle='#e44742';ctx.lineWidth=Math.max(4,vh*.014);ctx.beginPath();ctx.moveTo(-W*.004,-vh*.018);ctx.lineTo(W*.018,-vh*.018);ctx.stroke();
- // arms swing outward to counterbalance the backward rotation
- ctx.strokeStyle=skin;ctx.lineWidth=Math.max(6,vh*.022);ctx.beginPath();
- ctx.moveTo(-W*.006,-vh*.012);ctx.lineTo(-W*.026,-vh*.07+jump*vh*.012);
- ctx.moveTo(W*.008,-vh*.01);ctx.lineTo(W*.032,-vh*.055);
- ctx.stroke();
- // shorts / hips
- ctx.fillStyle=shorts;ctx.fillRect(W*.022,-vh*.027,W*.022,vh*.052);
- // kicking leg: folds, whips upward over the body, then extends to the ball at contact.
- ctx.strokeStyle=skin;ctx.lineWidth=Math.max(8,vh*.03);ctx.beginPath();
- ctx.moveTo(W*.036,-vh*.012);ctx.lineTo(W*.058,-vh*(.025+strike*.045));ctx.lineTo(W*(.074+strike*.015),-vh*(.055+strike*.012));ctx.stroke();
- ctx.strokeStyle=boot;ctx.lineWidth=Math.max(9,vh*.026);ctx.beginPath();ctx.moveTo(W*(.074+strike*.015),-vh*(.055+strike*.012));ctx.lineTo(W*(.088+strike*.01),-vh*(.057+strike*.012));ctx.stroke();
- // trailing leg scissors down and away, making the inverted bicycle-kick silhouette unmistakable.
- ctx.strokeStyle=skin;ctx.lineWidth=Math.max(8,vh*.03);ctx.beginPath();
- ctx.moveTo(W*.036,vh*.012);ctx.lineTo(W*.064,vh*(.025+strike*.018));ctx.lineTo(W*.082,vh*(.045+strike*.012));ctx.stroke();
- ctx.strokeStyle=boot;ctx.lineWidth=Math.max(9,vh*.026);ctx.beginPath();ctx.moveTo(W*.082,vh*(.045+strike*.012));ctx.lineTo(W*.095,vh*(.046+strike*.012));ctx.stroke();
- ctx.restore();
- // Contact flash exactly where the raised boot reaches the ball, then the ball accelerates toward goal.
- if(t>2.95&&t<3.42){ctx.strokeStyle='rgba(255,245,170,'+(1-Math.abs(t-3.18)*3)+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(startBX,startBY,vh*.035,0,Math.PI*2);ctx.stroke()}
- // Goalkeeper reacts inside the goalmouth after the shot has been struck.
- const dive=ease((t-3.15)/.75),kx=R-W*.018,ky=T+H*.50+(dive>0?Math.sin(dive*Math.PI)*H*.08:0);
- ctx.save();ctx.translate(kx,ky);ctx.rotate(-dive*.9);
- ctx.fillStyle='#f5b52e';ctx.fillRect(-W*.012,-vh*.025,W*.024,vh*.05);
- ctx.strokeStyle=skin;ctx.lineWidth=Math.max(6,vh*.022);ctx.beginPath();ctx.moveTo(-W*.008,-vh*.012);ctx.lineTo(-W*.035,-vh*.04);ctx.moveTo(W*.008,-vh*.012);ctx.lineTo(W*.035,-vh*.04);ctx.stroke();
- ctx.fillStyle=skin;ctx.beginPath();ctx.arc(0,-vh*.035,Math.max(6,vh*.018),0,Math.PI*2);ctx.fill();
- ctx.restore();
+ const poses=[{t:0,r:0,k:.1,l:.2,a:-.2},{t:.65,r:-.4,k:-.5,l:.55,a:-.7},{t:1.35,r:-1.12,k:-1.2,l:1,a:-1.1},{t:2.05,r:-1.5,k:-1.65,l:1.2,a:-.9},{t:2.7,r:-1.08,k:-.25,l:.6,a:-.35},{t:3.2,r:.2,k:.25,l:-.1,a:.1}];
+ const phase=cl(t-1.05,0,3.2);let n=0;while(n<poses.length-2&&phase>poses[n+1].t)n++;
+ const p0=poses[n],p1=poses[n+1],u=ease((phase-p0.t)/(p1.t-p0.t)),mix=(x,y)=>x+(y-x)*u;
+ const rot=mix(p0.r,p1.r),kick=mix(p0.k,p1.k),trail=mix(p0.l,p1.l),arm=mix(p0.a,p1.a);
+ const px=L+W*(.48+ease((t-1.2)/1.8)*.055),py=T+H*(.59+ease((t-3.1)/1.2)*.12),unit=vh*.11;
+ const startX=px+unit*.68,startY=py-unit*.5,flight=ease((t-2.88)/1.25),bx=startX+(R-W*.025-startX)*flight,by=startY+(T+H*.5-startY)*flight-Math.sin(flight*Math.PI)*H*.12;
+ ctx.fillStyle='rgba(0,0,0,.24)';ctx.beginPath();ctx.ellipse(bx+4,by+7,Math.max(5,vh*.012),Math.max(2,vh*.006),0,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.translate(bx,by);ctx.rotate(t*7);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,Math.max(7,vh*.018),0,Math.PI*2);ctx.fill();ctx.strokeStyle='#18202a';ctx.lineWidth=2;ctx.stroke();ctx.restore();
+ ctx.fillStyle='rgba(0,0,0,.24)';ctx.beginPath();ctx.ellipse(px,py+unit*.48,unit*.62,unit*.17,0,0,Math.PI*2);ctx.fill();
+ ctx.save();ctx.translate(px,py);ctx.rotate(rot);
+ const limb=(pts,w,c)=>{ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(v=>ctx.lineTo(v[0],v[1]));ctx.stroke();ctx.fillStyle=c;pts.slice(1,-1).forEach(v=>{ctx.beginPath();ctx.arc(v[0],v[1],w*.42,0,Math.PI*2);ctx.fill()})};
+ const skin='#d8a47f',boot='#17202c';
+ limb([[-unit*.05,-unit*.1],[-unit*.28,-unit*(.2+arm*.1)],[-unit*.42,-unit*(.05+arm*.12)]],unit*.075,skin);
+ limb([[unit*.05,-unit*.1],[unit*.22,-unit*(.25+arm*.06)],[unit*.36,-unit*(.16+arm*.04)]],unit*.075,skin);
+ limb([[unit*.22,unit*.1],[unit*(.43+Math.cos(trail)*.18),unit*(.25+Math.sin(trail)*.16)],[unit*(.7+Math.cos(trail)*.18),unit*(.42+Math.sin(trail)*.1)]],unit*.105,skin);
+ limb([[unit*.7,unit*.42],[unit*.9,unit*.45]],unit*.11,boot);
+ const kneeX=unit*(.38+Math.cos(kick)*.35),kneeY=-unit*(.1+Math.sin(kick)*.28);
+ limb([[unit*.22,-unit*.04],[kneeX,kneeY],[unit*.9,-unit*.46]],unit*.105,skin);limb([[unit*.9,-unit*.46],[unit*1.06,-unit*.48]],unit*.11,boot);
+ ctx.fillStyle='#202b3b';ctx.strokeStyle='#101827';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(unit*.12,-unit*.13,unit*.27,unit*.28,unit*.055);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#f5f6f7';ctx.strokeStyle='#d5dbe2';ctx.beginPath();ctx.roundRect(-unit*.12,-unit*.2,unit*.43,unit*.36,unit*.09);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#e44742';ctx.fillRect(-unit*.08,-unit*.16,unit*.34,unit*.045);
+ ctx.fillStyle=skin;ctx.beginPath();ctx.arc(-unit*.22,-unit*.01,unit*.105,0,Math.PI*2);ctx.fill();ctx.fillStyle='#211a17';ctx.beginPath();ctx.arc(-unit*.235,-unit*.045,unit*.108,Math.PI*1.05,Math.PI*1.95);ctx.fill();ctx.restore();
+ if(t>2.72&&t<3.12){ctx.strokeStyle='rgba(255,245,170,'+(1-Math.abs(t-2.92)*4)+')';ctx.lineWidth=4;ctx.beginPath();ctx.arc(startX,startY,vh*.035,0,Math.PI*2);ctx.stroke()}
+ const dive=ease((t-3.05)/.75),keeperX=R-W*.018,keeperY=T+H*.5+(dive>0?Math.sin(dive*Math.PI)*H*.08:0);
+ ctx.save();ctx.translate(keeperX,keeperY);ctx.rotate(-dive*.9);ctx.fillStyle='#f5b52e';ctx.beginPath();ctx.roundRect(-W*.012,-vh*.025,W*.024,vh*.05,5);ctx.fill();ctx.strokeStyle=skin;ctx.lineWidth=Math.max(6,vh*.022);ctx.beginPath();ctx.moveTo(-W*.008,-vh*.012);ctx.lineTo(-W*.035,-vh*.04);ctx.moveTo(W*.008,-vh*.012);ctx.lineTo(W*.035,-vh*.04);ctx.stroke();ctx.fillStyle=skin;ctx.beginPath();ctx.arc(0,-vh*.035,Math.max(6,vh*.018),0,Math.PI*2);ctx.fill();ctx.restore();
  const alpha=ease((t-4.3)/.65);ctx.globalAlpha=alpha;ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 '+Math.max(25,vh*.085)+'px system-ui';ctx.shadowColor='#69b9ff';ctx.shadowBlur=18;ctx.fillText('PROJECT FOOTBALL',vw*.5,vh*.23);ctx.shadowBlur=0;ctx.fillStyle='#e3f0ff';ctx.font='700 '+Math.max(11,vh*.022)+'px system-ui';ctx.fillText('YOUR CLUB. YOUR STORY.',vw*.5,vh*.29);ctx.globalAlpha=1;
- ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(vw*.36,vh*.93,vw*.28,5);ctx.fillStyle='#e6c45b';ctx.fillRect(vw*.36,vh*.93,vw*.28*progress,5);
- ctx.fillStyle='#fff';ctx.font='700 '+Math.max(11,vh*.02)+'px system-ui';ctx.textAlign='right';ctx.fillText('TIPPE ZUM ÜBERSPRINGEN',vw*.96,vh*.97);
+ ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(vw*.36,vh*.93,vw*.28,5);ctx.fillStyle='#e6c45b';ctx.fillRect(vw*.36,vh*.93,vw*.28*progress,5);ctx.fillStyle='#fff';ctx.font='700 '+Math.max(11,vh*.02)+'px system-ui';ctx.textAlign='right';ctx.fillText('TIPPE ZUM ÜBERSPRINGEN',vw*.96,vh*.97);
  ui.push({x:vw*.5,y:vh*.5,w:vw,h:vh,fn:()=>{mode='menu';introTime=0}});
 }
 function draw(){
