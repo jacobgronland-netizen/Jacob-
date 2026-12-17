@@ -1405,17 +1405,21 @@ function handlePitchTap(x,y){
  const teammate=nearestPlayerAt(x,y,0);
  if(ball.owner&&ball.owner.team===0){
   if(teammate&&teammate!==ball.owner){
-   const now=performance.now(),isDouble=lastPitchTarget===teammate&&now-lastPitchTap<360;
-   if(isDouble){passToPlayer(teammate,true);lastPitchTarget=null;lastPitchTap=0}
-   else{lastPitchTarget=teammate;lastPitchTap=now;passToPlayer(teammate,false)}
+   const now=performance.now(),isDouble=lastPitchTarget===teammate&&now-lastPitchTap<380;
+   if(isDouble){lastPitchTarget=null;lastPitchTap=0;passToPlayer(teammate,true)}
+   else{
+    lastPitchTarget=teammate;lastPitchTap=now;
+    setTimeout(()=>{if(lastPitchTarget===teammate&&lastPitchTap===now){lastPitchTarget=null;lastPitchTap=0;passToPlayer(teammate,false)}},390);
+   }
    return true;
   }
   const w=screenToWorld(x,y);manualMoveTarget=w;mode='play';decisionOwner=ball.owner;return true;
  }
  if(ball.owner&&ball.owner.team===1){
   const opponent=nearestPlayerAt(x,y,1);
-  if(opponent===ball.owner){const w=screenToWorld(x,y);manualMoveTarget=w;pressHeld=true;setTimeout(()=>{pressHeld=false},260);return true}
-  const w=screenToWorld(x,y);manualMoveTarget=w;return true;
+  const w=screenToWorld(x,y);manualMoveTarget=w;
+  if(opponent===ball.owner){pressHeld=true;setTimeout(()=>{pressHeld=false},260)}
+  return true;
  }
  const w=screenToWorld(x,y);manualMoveTarget=w;return true;
 }
@@ -1459,7 +1463,12 @@ function pointerMove(e){
 function pointerUp(e){
  if(e.pointerId===stick.id){stick.id=null;stick.dx=stick.dy=0}
  pressHeld=false;
- if(swipe&&e.pointerId===swipe.id){if(ball.owner===controlled)shoot();else if(!ball.owner)tackle();swipe=null}
+ if(swipe&&e.pointerId===swipe.id){
+  const moved=hypot(swipe.x-swipe.x0,swipe.y-swipe.y0);
+  if(moved<14){if(mode==='play'||mode==='decision')handlePitchTap(swipe.x,swipe.y)}
+  else if(ball.owner===controlled)shoot();else if(!ball.owner)tackle();
+  swipe=null;
+ }
  sprintHeld=false;
 }
 canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);
