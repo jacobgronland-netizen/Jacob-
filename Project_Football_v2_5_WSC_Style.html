@@ -947,8 +947,14 @@ function drawPlayer(p){
   ctx.restore();return;
  }
  const k=A?kw(A):0,shot=A&&A.k==='shot',a=A?1:0;
- const lx=Math.cos(p.angle)*(spr?3:1)+(shot?Math.cos(p.angle)*2:0),ly=(p.press||p.drib?2.5:0)+Math.sin(p.angle)*(spr?1.5:.5);
+ const runBlend=cl(sp/155,0,1),bodyBob=Math.abs(Math.sin(p.anim*gait))*runBlend*(spr?2.1:1.15);
+ const lx=Math.cos(p.angle)*(spr?3:1)+(shot?Math.cos(p.angle)*2:0);
+ const ly=(p.press||p.drib?2.5:0)+Math.sin(p.angle)*(spr?1.5:.5)-bodyBob;
  if(shield){ctx.rotate(Math.sin(p.anim*1.7)*.07);ctx.translate(-Math.cos(p.angle)*2,0);}
+ // Torso leans into acceleration; the counter-swing makes running readable
+ // even at the small broadcast-camera player scale.
+ if(!a&&sp>35)ctx.rotate(cl(-ph*.012,-.09,.09));
+ const armSwing=a?0:ph*(spr?1.0:.72);
  const lf=-5+(a?0:ph*(p.drib?7:5)),rf=5+(a?k*8:-ph*(p.drib?7:5)),rk=13-(a?Math.abs(k)*2:0);
  if(p.drib&&!a){ctx.strokeStyle=sock;ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(dribblePhase>0?4:-4,4);ctx.lineTo(dribblePhase>0?8:-8,12);ctx.stroke();}
  ctx.strokeStyle=sock;ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(-4,3);ctx.lineTo(lf,13);ctx.moveTo(4,3);ctx.lineTo(rf,rk);ctx.stroke();
@@ -956,10 +962,15 @@ function drawPlayer(p){
  ctx.translate(lx,ly);
  ctx.fillStyle=shorts;ctx.fillRect(-7,-3,14,7);
  ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(-9,-17,18,16,4);ctx.fill();
- const ay=shot?-9:-5;ctx.strokeStyle=shirt;ctx.lineWidth=4;ctx.beginPath();
- ctx.moveTo(-8,-14);ctx.lineTo(-12-(shot?4:0),ay+(shot?0:ph*4));
- if(shield){ctx.moveTo(8,-14);ctx.lineTo(17,-9);ctx.lineTo(20,-5);}else{ctx.moveTo(8,-14);ctx.lineTo(12+(shot?4:0),ay-(shot?0:ph*4));}ctx.stroke();
+ const ay=shot?-9:-5;ctx.strokeStyle=shirt;ctx.lineWidth=4.2;ctx.beginPath();
+ ctx.moveTo(-8,-14);ctx.lineTo(-12-(shot?4:0)-armSwing*.72,ay+(shot?0:armSwing*.34));
+ if(shield){ctx.moveTo(8,-14);ctx.lineTo(17,-9);ctx.lineTo(20,-5);}else{ctx.moveTo(8,-14);ctx.lineTo(12+(shot?4:0)+armSwing*.72,ay-(shot?0:armSwing*.34));}ctx.stroke();
+ // Small skin-tone hands keep the arm motion legible without changing the kit silhouette.
+ if(!shot){
+  ctx.fillStyle='#d9a77f';ctx.beginPath();ctx.arc(-12-armSwing*.72,ay+armSwing*.34,2.1,0,Math.PI*2);ctx.arc(12+armSwing*.72,ay-armSwing*.34,2.1,0,Math.PI*2);ctx.fill();
+ }
  ctx.fillStyle='#d9a77f';ctx.fillRect(-2,-20,4,4);ctx.beginPath();ctx.arc(0,-24,6.2,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.arc(-2,-25,2.1,Math.PI,Math.PI*2);ctx.fill();
  ctx.fillStyle=p.index%3===0?'#34251e':'#211a17';ctx.beginPath();ctx.arc(0,-26,6,Math.PI,Math.PI*2);ctx.fill();
  ctx.fillStyle=shirt==='#f4f4f2'||shirt==='#fde100'||shirt==='#f3d02f'?'#111':'#fff';ctx.font='bold 6px system-ui';ctx.textAlign='center';ctx.fillText(String(p.number),0,-7);
  ctx.restore();
