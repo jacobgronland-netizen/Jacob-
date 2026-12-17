@@ -216,7 +216,9 @@ function resetPositions(kickoffTeam=0){
 }
 function init(){
  players=[...createTeam(0),...createTeam(1)];
- score=[0,0];time=0;stamina=1;resetPositions(0);mode='menu';
+ score=[0,0];time=0;stamina=1;introTime=0;resetPositions(0);
+ // Always start with the cinematic intro; it transitions to the main menu.
+ mode='intro';
 }
 function possessionTeam(){return ball.owner?ball.owner.team:-1}
 function moveToward(p,tx,ty,speed,dt){
