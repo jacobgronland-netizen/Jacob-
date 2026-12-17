@@ -1073,6 +1073,8 @@ function drawCareerScreens(){
   title('4-3-3 · Energie: 100%',x2+pad*.4,y+headH+small*3.2,'left',small*.95);
   title('VER: '+rating+'   MIT: '+Math.max(60,rating-1)+'   ANG: '+Math.max(60,rating-3),x2+pad*.4,y+headH+small*5.1,'left',small*.9,mid*.9);
   title(roster.length+' Spieler · '+pfStarString(club),x2+pad*.4,y+upperH-small*.75,'left',small*.95);
+  // The entire team-management card is the single navigation target.
+  ui.push({x:x2+mid/2,y:y+upperH/2,w:mid,h:upperH,fn:()=>{careerRosterPage=0;mode='careerTeam'}});
   card(x3,y,right,upperH,'DAS TRAINING');
   title('Trainingslevel',x3+pad*.25,y+headH+small*2.2,'left',small*.9,right-pad*.5);
   title('★★★★☆     16/20',x3+pad*.25,y+headH+small*4.2,'left',small*.9,right-pad*.5);
@@ -1087,7 +1089,7 @@ function drawCareerScreens(){
   // Interactive areas are real destinations, not decorative tiles.
   careerButton(x1+calW*.5,lowerY+lowerH*.88,calW*.55,Math.max(25,vh*.045),'SPIELPLAN',()=>{careerTablePage=round;mode='careerFixtures'});
   careerButton(x2+centerW*.25,lowerY+lowerH*.88,centerW*.46,Math.max(25,vh*.045),'TABELLE',()=>{careerTablePage=0;mode='careerTable'});
-  careerButton(x2+centerW*.76,lowerY+lowerH*.88,centerW*.44,Math.max(25,vh*.045),'TEAM',()=>{careerRosterPage=0;mode='careerTeam'});
+  // Team management is opened from its card above; no duplicate TEAM button.
   return;
  }
  if(mode==='careerMatchday'){
@@ -1099,11 +1101,35 @@ function drawCareerScreens(){
   const by=vh*.86,bw=Math.min(230,vw*.24);careerButton(vw*.28,by,bw,Math.max(30,vh*.065),'SPIELTAG SIMULIEREN',()=>{const before=(c.schedule[round]||[]).map(g=>({...g}));pfSimRound(c,round);c.lastRoundResults=(c.schedule[round]||[]).map(g=>({...g}));c.lastSimulatedRound=round;saveCareers();mode='careerResults'});careerButton(vw*.53,by,bw,Math.max(30,vh*.065),'TABELLE',()=>{careerTablePage=0;mode='careerTable'});careerButton(vw*.78,by,bw,Math.max(30,vh*.065),'SPIELEN',()=>{const own=c.schedule[round]?.find(g=>g.home===c.clubName||g.away===c.clubName);if(!own){title('KEIN SPIEL GEFUNDEN',vw/2,vh*.5,'center',small);return;}const preset=TEAMS.findIndex(t=>t.n===c.clubName);const oppName=own.home===c.clubName?own.away:own.home;const oppPreset=TEAMS.findIndex(t=>t.n===oppName);if(preset<0||oppPreset<0){title('TEAMKADER FOLGT – SPIEL NOCH NICHT VERFÜGBAR',vw/2,vh*.5,'center',small);return;}settings.team=preset;settings.opp=oppPreset;save();careerMatchContext={careerId:c.id,round,home:own.home,away:own.away,homeIsUser:own.home===c.clubName};startMatch();});back();return;
  }
  if(mode==='careerResults'){
-  const c=activeCareer;if(!c){mode='careerSlots';return}const results=c.lastRoundResults||[];title('SPIELTAG '+((c.lastSimulatedRound??0)+1)+' · ENDERGEBNISSE',vw/2,vh*.14,'center',Math.max(20,small*1.7));
-  const x=vw*.16,w=vw*.68,rowH=Math.min(39,vh*.072),startY=vh*.25;
-  results.forEach((g,i)=>{const yy=startY+i*(rowH+5);ctx.fillStyle=(g.home===c.clubName||g.away===c.clubName)?'rgba(255,207,54,.24)':'rgba(255,255,255,.12)';ctx.fillRect(x,yy,w,rowH);title(g.home,x+w*.30,yy+rowH*.65,'right',small*.88,w*.38);title(g.homeGoals+' : '+g.awayGoals,x+w*.5,yy+rowH*.65,'center',small*1.05);title(g.away,x+w*.70,yy+rowH*.65,'left',small*.88,w*.38)});
-  const own=results.find(g=>g.home===c.clubName||g.away===c.clubName);if(own){title('DEIN ERGEBNIS: '+own.home+'  '+own.homeGoals+':'+own.awayGoals+'  '+own.away,vw/2,vh*.70,'center',small*1.05);const ev=own.events||[];const reportY=vh*.75;title('SPIELBERICHT',vw*.18,reportY,'left',small*.88);ev.slice(0,Math.max(3,Math.floor(vh/(small*1.2))-14)).forEach((e,i)=>{const label=e.type==='goal'?'⚽ '+e.player+' ('+e.team+')':'↔ '+e.out+'  →  '+e.player+' ('+e.team+')';title(e.minute+"'  "+label,vw*.18,reportY+small*(1.15+i*1.05),'left',small*.68,vw*.66)});} 
-  careerButton(vw*.36,vh*.92,Math.min(220,vw*.28),Math.max(30,vh*.06),'WEITER',()=>mode='careerDashboard');careerButton(vw*.66,vh*.92,Math.min(220,vw*.28),Math.max(30,vh*.06),'TABELLE',()=>{careerTablePage=0;mode='careerTable'});return;
+  const c=activeCareer;if(!c){mode='careerSlots';return}
+  const results=c.lastRoundResults||[];
+  title('SPIELTAG '+((c.lastSimulatedRound??0)+1)+' · ENDERGEBNISSE',vw/2,vh*.14,'center',Math.max(20,small*1.7));
+  const margin=vw*.055,gap=vw*.025,leftW=vw*.55,rightX=margin+leftW+gap,rightW=vw-rightX-margin;
+  const topY=vh*.235,bottomY=vh*.84,rowH=Math.min(34,(bottomY-topY)/Math.max(9,results.length)-4);
+  title('ERGEBNISSE',margin,topY-small*.55,'left',small*.9);
+  results.forEach((g,i)=>{
+   const yy=topY+i*(rowH+4),ownGame=g.home===c.clubName||g.away===c.clubName;
+   ctx.fillStyle=ownGame?'rgba(255,207,54,.28)':(i%2?'rgba(255,255,255,.10)':'rgba(255,255,255,.16)');
+   ctx.fillRect(margin,yy,leftW,rowH);
+   title(g.home,margin+leftW*.43,yy+rowH*.64,'right',small*.78,leftW*.38);
+   title(g.homeGoals+' : '+g.awayGoals,margin+leftW*.5,yy+rowH*.64,'center',small*.9);
+   title(g.away,margin+leftW*.57,yy+rowH*.64,'left',small*.78,leftW*.38);
+  });
+  const own=results.find(g=>g.home===c.clubName||g.away===c.clubName);
+  ctx.fillStyle='rgba(220,225,255,.16)';ctx.fillRect(rightX,topY,rightW,bottomY-topY);
+  ctx.fillStyle='rgba(220,225,255,.18)';ctx.fillRect(rightX,topY,rightW,Math.max(28,small*2.2));
+  title('SPIELBERICHT',rightX+12,topY+small*1.35,'left',small*.95,rightW-24);
+  if(own){
+   title(own.home+'  '+own.homeGoals+':'+own.awayGoals+'  '+own.away,rightX+rightW/2,topY+small*3.1,'center',small*.82,rightW-18);
+   const ev=own.events||[],lineH=Math.max(15,small*1.35),maxEvents=Math.max(1,Math.floor((bottomY-topY-small*4.2)/lineH));
+   if(!ev.length)title('Keine Ereignisse gemeldet.',rightX+12,topY+small*4.5,'left',small*.76,rightW-24);
+   ev.slice(0,maxEvents).forEach((e,i)=>{
+    const label=e.type==='goal'?'⚽ '+e.player+' · '+e.team:'↔ '+e.out+' → '+e.player+' · '+e.team;
+    title(e.minute+"'  "+label,rightX+12,topY+small*(4.4+i*1.35),'left',small*.72,rightW-24);
+   });
+  } else title('Kein eigener Spielbericht vorhanden.',rightX+12,topY+small*3.4,'left',small*.78,rightW-24);
+  careerButton(vw*.36,vh*.92,Math.min(220,vw*.28),Math.max(30,vh*.06),'WEITER',()=>mode='careerDashboard');
+  careerButton(vw*.66,vh*.92,Math.min(220,vw*.28),Math.max(30,vh*.06),'TABELLE',()=>{careerTablePage=0;mode='careerTable'});return;
  }
  if(mode==='careerTable'){
   const c=activeCareer;if(!c){mode='careerSlots';return}pfEnsureCareer(c);title('BUNDESLIGA-TABELLE · '+c.season,vw/2,vh*.14,'center',Math.max(20,small*1.7));
