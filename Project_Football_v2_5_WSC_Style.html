@@ -947,18 +947,23 @@ function drawPlayer(p){
   ctx.restore();return;
  }
  const k=A?kw(A):0,shot=A&&A.k==='shot',a=A?1:0;
+ const shotU=shot?cl(A.t/A.d,0,1):0;
+ const windup=shot?Math.sin(Math.min(1,shotU/.42)*Math.PI*.5):0;
+ const follow=shot?Math.sin(Math.max(0,(shotU-.42)/.58)*Math.PI*.5):0;
  const runBlend=cl(sp/155,0,1),bodyBob=Math.abs(Math.sin(p.anim*gait))*runBlend*(spr?2.1:1.15);
- const lx=Math.cos(p.angle)*(spr?3:1)+(shot?Math.cos(p.angle)*2:0);
- const ly=(p.press||p.drib?2.5:0)+Math.sin(p.angle)*(spr?1.5:.5)-bodyBob;
+ const lx=Math.cos(p.angle)*(spr?3:1)+(shot?Math.cos(p.angle)*(2+3*follow):0);
+ const ly=(p.press||p.drib?2.5:0)+Math.sin(p.angle)*(spr?1.5:.5)-bodyBob-(shot?2*windup:0);
  if(shield){ctx.rotate(Math.sin(p.anim*1.7)*.07);ctx.translate(-Math.cos(p.angle)*2,0);}
- // Torso leans into acceleration; the counter-swing makes running readable
- // even at the small broadcast-camera player scale.
- if(!a&&sp>35)ctx.rotate(cl(-ph*.012,-.09,.09));
+ // A readable three-stage kick: compact wind-up, contact extension and follow-through.
+ if(shot)ctx.rotate(-.08*windup+.13*follow);
+ else if(!a&&sp>35)ctx.rotate(cl(-ph*.012,-.09,.09));
  const armSwing=a?0:ph*(spr?1.0:.72);
- const lf=-5+(a?0:ph*(p.drib?7:5)),rf=5+(a?k*8:-ph*(p.drib?7:5)),rk=13-(a?Math.abs(k)*2:0);
+ const kickLeg=shot?(windup*.65+follow*1.35):0;
+ const lf=-5+(a?(shot?-5-7*windup:0):ph*(p.drib?7:5));
+ const rf=5+(a?(shot?8+15*k+5*kickLeg:k*8):-ph*(p.drib?7:5)),rk=13-(a?Math.abs(k)*2:0);
  if(p.drib&&!a){ctx.strokeStyle=sock;ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(dribblePhase>0?4:-4,4);ctx.lineTo(dribblePhase>0?8:-8,12);ctx.stroke();}
  ctx.strokeStyle=sock;ctx.lineWidth=4.5;ctx.beginPath();ctx.moveTo(-4,3);ctx.lineTo(lf,13);ctx.moveTo(4,3);ctx.lineTo(rf,rk);ctx.stroke();
- ctx.strokeStyle='#171717';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(lf,13);ctx.lineTo(lf-3+(a?0:ph*2),18);ctx.moveTo(rf,rk);ctx.lineTo(rf+3+(a?k*3:-ph*2),rk+5-(a?Math.abs(k)*2:0));ctx.stroke();
+ ctx.strokeStyle='#171717';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(lf,13);ctx.lineTo(lf-3+(a?(shot?-4*windup:0):ph*2),18-(shot?2*windup:0));ctx.moveTo(rf,rk);ctx.lineTo(rf+3+(a?(shot?7*follow:k*3):-ph*2),rk+5-(a?Math.abs(k)*2:0)+(shot?5*follow:0));ctx.stroke();
  ctx.translate(lx,ly);
  ctx.fillStyle=shorts;ctx.fillRect(-7,-3,14,7);
  ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(-9,-17,18,16,4);ctx.fill();
