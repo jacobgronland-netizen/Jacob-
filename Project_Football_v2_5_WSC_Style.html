@@ -1176,7 +1176,7 @@ function drawCareerScreens(){
   drawClubBadge(club,margin+top*.72,top*.5,top*.72);ctx.fillStyle=red;ctx.font='900 '+Math.max(20,top*.42)+'px system-ui';ctx.fillText(c.clubName||c.club,margin+top*1.35,top*.62);
   U(vw-margin-82,top*.5,164,top*.64,'ZURÜCK  ◀',()=>{selectedCareerPlayer=null;mode='careerDashboard'});
   ctx.fillStyle='#070927';ctx.fillRect(0,top,vw,bar);ctx.fillStyle=white;ctx.font='900 '+Math.max(14,small*1.2)+'px system-ui';ctx.textAlign='center';ctx.fillText('TEAM MANAGEMENT',vw*.5,top+bar*.65);
-  const areaY=top+bar+vh*.025,areaH=vh*.69,pitchX=vw*.08,pitchW=vw*.48,pitchY=areaY,pitchH=areaH;
+  const portrait=vh>vw,areaY=top+bar+vh*.018,areaH=portrait?vh*.43:vh*.69,pitchX=portrait?vw*.06:vw*.08,pitchW=portrait?vw*.88:vw*.48,pitchY=areaY,pitchH=areaH;
   // Classic top-down squad board with a trapezoid pitch and alternating grass bands.
   ctx.save();ctx.beginPath();ctx.moveTo(pitchX+pitchW*.12,pitchY);ctx.lineTo(pitchX+pitchW*.88,pitchY);ctx.lineTo(pitchX+pitchW,pitchY+pitchH);ctx.lineTo(pitchX,pitchY+pitchH);ctx.closePath();ctx.fillStyle='#176b18';ctx.fill();
   for(let i=0;i<5;i++){ctx.fillStyle=i%2?'rgba(0,0,0,.08)':'rgba(255,255,255,.035)';ctx.fillRect(pitchX,pitchY+i*pitchH/5,pitchW,pitchH/5)}
@@ -1197,11 +1197,11 @@ function drawCareerScreens(){
     ui.push({x,y,w:rad*2.7,h:rad*2.7,fn:()=>{if(selectedCareerPlayer){const from=c.lineupIds.indexOf(selectedCareerPlayer);if(from>=0){c.lineupIds[from]=pl.id;c.lineupIds[i]=selectedCareerPlayer}else if(benchMode){c.lineupIds[i]=selectedCareerPlayer}selectedCareerPlayer=null;saveCareers()}else selectedCareerPlayer=pl.id}});
   };
   slots.forEach((sl,i)=>{const pl=roster.find(p=>p.id===c.lineupIds[i]);if(pl)drawPlayer(pl,sl,i)});
-  const bx=vw*.65,by=areaY+vh*.03,bw=vw*.29,bh=areaH*.92;
+  const bx=portrait?vw*.05:vw*.65,by=portrait?areaY+areaH+vh*.012:areaY+vh*.03,bw=portrait?vw*.90:vw*.29,bh=portrait?vh*.18:areaH*.92;
   ctx.fillStyle='#aeb0bb';ctx.fillRect(bx,by,bw,bh);ctx.fillStyle=white;ctx.fillRect(bx,by,bw,vh*.055);ctx.fillStyle='#14143b';ctx.font='900 '+Math.max(13,small*1.05)+'px system-ui';ctx.textAlign='center';ctx.fillText('AUSWECHSELSPIELER',bx+bw*.5,by+vh*.039);
-  const cols=3,cellW=bw/cols,cellH=Math.min(vh*.14,bh/Math.max(3,Math.ceil(bench.length/cols)));
+  const cols=portrait?4:3,cellW=bw/cols,cellH=portrait?bh/Math.max(2,Math.ceil(Math.min(bench.length,12)/cols)):Math.min(vh*.14,bh/Math.max(3,Math.ceil(bench.length/cols)));
   bench.slice(0,12).forEach((pl,i)=>{const col=i%cols,row=Math.floor(i/cols),cx=bx+cellW*(col+.5),cy=by+vh*.12+row*cellH;drawPlayer(pl,[pl.position||'—',0,0],c.lineupIds.findIndex(id=>!id),true,cx,cy)});
-  const bottom=vh*.89,buttonH=vh*.075;
+  const bottom=portrait?vh*.82:vh*.89,buttonH=portrait?vh*.065:vh*.075;
   const btn=(x,w,label,fn)=>{ctx.fillStyle='#666a78';ctx.fillRect(x,bottom,w,buttonH);ctx.fillStyle=white;ctx.font='800 '+Math.max(12,small*.95)+'px system-ui';ctx.textAlign='center';ctx.fillText(label,x+w/2,bottom+buttonH*.43);ui.push({x:x+w/2,y:bottom+buttonH/2,w,h:buttonH,fn})};
   btn(vw*.08,vw*.16,'Mentalität  Neutral',()=>{c.mentality=c.mentality==='Neutral'?'Offensiv':'Neutral';saveCareers()});
   btn(vw*.27,vw*.07,'◀',()=>{c.formation='4-4-2';saveCareers()});
