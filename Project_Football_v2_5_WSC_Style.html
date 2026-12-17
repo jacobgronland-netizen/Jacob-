@@ -129,6 +129,16 @@ function pfInitStandings(){return PF_BUNDESLIGA_DATA.clubs.map(c=>({club:c.name,
 function pfEnsureCareer(c){if(!c.schedule)c.schedule=pfSchedule();if(!c.standings)c.standings=pfInitStandings();if(!c.lineupIds){const cl=pfClubByName(c.clubName||c.club);c.lineupIds=pfDefaultLineup(pfRoster(cl))}if(!c.form)c.form={};if(!c.fitness)c.fitness={};if(!c.played)c.played=0;}
 function createCareer(){const club=selectedCareerClub||PF_BUNDESLIGA_DATA.clubs[0];activeCareer={id:Date.now(),club:club.name,short:PF_SHORT_LABEL(club.name),clubName:club.name,region:careerRegion,league:careerLeague,season:'2026/27',week:1,played:0,points:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0,news:['Karriere gestartet · '+club.name]};pfEnsureCareer(activeCareer);careers.push(activeCareer);saveCareers();careerRosterPage=0;mode='careerDashboard'}
 function openCareer(c){activeCareer=c;pfEnsureCareer(c);saveCareers();mode='careerDashboard'}
+function pfEnsurePlayableTeam(name){
+ let idx=TEAMS.findIndex(t=>t.n===name);if(idx>=0)return idx;
+ const club=pfClubByName(name),roster=pfRoster(club).slice().sort((a,b)=>(b.overall||70)-(a.overall||70)).slice(0,11);
+ const fallback=TEAMS[0].pl;
+ const slots=['TW','LV','IV','IV','RV','DM','ZM','ZOM','LA','ST','RA'];
+ const pl=slots.map((pos,i)=>{const p=roster[i];return p?[p.name||('Spieler '+(i+1)),p.number||i+1,p.overall||72]:[name+' · '+pos,(i+1)*2,Math.max(65,(pfClubStrength(club)||72)-(i===9?0:4))]});
+ const palette=club?.colors||['#286b45','#f4f4f4','#286b45'];
+ TEAMS.push({n:name,s:PF_SHORT_LABEL(name),k:Array.isArray(palette)?palette:['#286b45','#f4f4f4','#286b45'],pl});
+ return TEAMS.length-1;
+}
 function pfRatingForClub(name){const c=pfClubByName(name);return pfClubStrength(c)||73}
 function pfSimScore(home,away,c){const hr=pfRatingForClub(home),ar=pfRatingForClub(away);const form=c?.form||{};const hf=(form[home]||0),af=(form[away]||0);const h=1.0+(hr-75)*.045+hf*.07+.18, a=1.0+(ar-75)*.045+af*.07;const strength=Math.max(.35,h),opp=Math.max(.35,a);const lambdaH=Math.max(.15,1.35+(strength-opp)*.22),lambdaA=Math.max(.12,1.12+(opp-strength)*.20);const pois=l=>{let L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random()}while(p>L&&k<12);return k-1};return [pois(lambdaH),pois(lambdaA)]}
 function pfMatchEvents(g){
@@ -1164,7 +1174,7 @@ function drawCareerScreens(){
   const own=games.find(g=>g.home===c.clubName||g.away===c.clubName);if(own){const home=own.home===c.clubName;title((home?'HEIMSPIEL':'AUSWÄRTS')+' · '+(home?own.away:own.home),vw/2,vh*.23,'center',small*1.1);title(own.homeGoals===null?'Noch nicht gespielt':own.home+' '+own.homeGoals+':'+own.awayGoals+' '+own.away,vw/2,vh*.28,'center',small*.9)}
   const x0=vw*.19,y0=vh*.35,colW=vw*.62,rowH=Math.min(34,vh*.065);
   games.forEach((g,i)=>{const yy=y0+i*(rowH+4);ctx.fillStyle='rgba(255,255,255,.10)';ctx.fillRect(x0,yy,colW,rowH);title(g.home,x0+8,yy+rowH*.65,'left',small*.78,colW*.38);title(g.homeGoals===null?'– : –':g.homeGoals+' : '+g.awayGoals,vw*.5,yy+rowH*.65,'center',small*.85);title(g.away,x0+colW-8,yy+rowH*.65,'right',small*.78,colW*.38)});
-  const by=vh*.86,bw=Math.min(230,vw*.24);careerButton(vw*.28,by,bw,Math.max(30,vh*.065),'SPIELTAG SIMULIEREN',()=>{const before=(c.schedule[round]||[]).map(g=>({...g}));pfSimRound(c,round);c.lastRoundResults=(c.schedule[round]||[]).map(g=>({...g}));c.lastSimulatedRound=round;saveCareers();mode='careerResults'});careerButton(vw*.53,by,bw,Math.max(30,vh*.065),'TABELLE',()=>{careerTablePage=0;mode='careerTable'});careerButton(vw*.78,by,bw,Math.max(30,vh*.065),'SPIELEN',()=>{const own=c.schedule[round]?.find(g=>g.home===c.clubName||g.away===c.clubName);if(!own){title('KEIN SPIEL GEFUNDEN',vw/2,vh*.5,'center',small);return;}const preset=TEAMS.findIndex(t=>t.n===c.clubName);const oppName=own.home===c.clubName?own.away:own.home;const oppPreset=TEAMS.findIndex(t=>t.n===oppName);if(preset<0||oppPreset<0){title('TEAMKADER FOLGT – SPIEL NOCH NICHT VERFÜGBAR',vw/2,vh*.5,'center',small);return;}settings.team=preset;settings.opp=oppPreset;save();careerMatchContext={careerId:c.id,round,home:own.home,away:own.away,homeIsUser:own.home===c.clubName};startMatch();});back();return;
+  const by=vh*.86,bw=Math.min(230,vw*.24);careerButton(vw*.28,by,bw,Math.max(30,vh*.065),'SPIELTAG SIMULIEREN',()=>{const before=(c.schedule[round]||[]).map(g=>({...g}));pfSimRound(c,round);c.lastRoundResults=(c.schedule[round]||[]).map(g=>({...g}));c.lastSimulatedRound=round;saveCareers();mode='careerResults'});careerButton(vw*.53,by,bw,Math.max(30,vh*.065),'TABELLE',()=>{careerTablePage=0;mode='careerTable'});careerButton(vw*.78,by,bw,Math.max(30,vh*.065),'SPIELEN',()=>{const own=c.schedule[round]?.find(g=>g.home===c.clubName||g.away===c.clubName);if(!own){title('KEIN SPIEL GEFUNDEN',vw/2,vh*.5,'center',small);return;}const preset=pfEnsurePlayableTeam(c.clubName);const oppName=own.home===c.clubName?own.away:own.home;const oppPreset=pfEnsurePlayableTeam(oppName);if(preset<0||oppPreset<0){title('SPIELKADER KONNTE NICHT GELADEN WERDEN',vw/2,vh*.5,'center',small);return;}settings.team=preset;settings.opp=oppPreset;save();careerMatchContext={careerId:c.id,round,home:own.home,away:own.away,homeIsUser:own.home===c.clubName};startMatch();});back();return;
  }
  if(mode==='careerResults'){
   const c=activeCareer;if(!c){mode='careerSlots';return}
@@ -1548,7 +1558,8 @@ function pointerDown(e){
  const pxy=pointerXY(e),x=pxy.x,y=pxy.y;
  if(mode==='decision'){
   for(const u of ui)if(hit(x,y,u.x,u.y,u.w,u.h)){u.fn();return}
-  handlePitchTap(x,y);return;
+  if(!swipe)swipe={id:e.pointerId,x0:x,y0:y,x,y,t:performance.now(),pts:[{x,y}]};
+  return;
  }
  if(mode!=='play'){if(mode==='ready'){mode='play';return}if(mode==='end'){mode='menu';return}for(const u of ui)if(hit(x,y,u.x,u.y,u.w,u.h)){u.fn();return}return}
  if(x>vw-48&&y<48){mode='pause';stick.id=null;stick.dx=stick.dy=0;sprintHeld=dribHeld=false;return}
