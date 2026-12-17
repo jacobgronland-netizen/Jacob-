@@ -1461,7 +1461,10 @@ function pointerMove(e){
  if(swipe&&e.pointerId===swipe.id){swipe.x=x;swipe.y=y;const last=swipe.pts[swipe.pts.length-1];if(!last||hypot(x-last.x,y-last.y)>5)swipe.pts.push({x,y})}
 }
 function pointerUp(e){
- if(e.pointerId===stick.id){stick.id=null;stick.dx=stick.dy=0}
+ if(e.pointerId===stick.id){
+  if(hypot(stick.x-stick.baseX,stick.y-stick.baseY)<14&&(mode==='play'||mode==='decision'))handlePitchTap(stick.baseX,stick.baseY);
+  stick.id=null;stick.dx=stick.dy=0;
+ }
  pressHeld=false;
  if(swipe&&e.pointerId===swipe.id){
   const moved=hypot(swipe.x-swipe.x0,swipe.y-swipe.y0);
