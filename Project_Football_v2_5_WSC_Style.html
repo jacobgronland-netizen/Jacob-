@@ -1215,80 +1215,53 @@ function drawCareerScreens(){
 
 function drawMenus(){
  if(mode.startsWith('career')){drawCareerScreens();return}
- const g=ctx.createLinearGradient(0,0,0,vh);g.addColorStop(0,'#06104b');g.addColorStop(.52,'#102b78');g.addColorStop(1,'#030b35');
- ctx.fillStyle=g;ctx.fillRect(0,0,vw,vh);
- // Night stadium bowl and distant crowd tiers.
- const bowl=ctx.createLinearGradient(0,vh*.16,0,vh*.82);bowl.addColorStop(0,'rgba(75,104,190,.10)');bowl.addColorStop(.55,'rgba(18,39,112,.62)');bowl.addColorStop(1,'rgba(2,8,42,.96)');
- ctx.fillStyle=bowl;ctx.beginPath();ctx.moveTo(0,vh*.24);ctx.quadraticCurveTo(vw*.5,vh*.02,vw,vh*.24);ctx.lineTo(vw,vh*.84);ctx.quadraticCurveTo(vw*.5,vh*.63,0,vh*.84);ctx.closePath();ctx.fill();
- for(let tier=0;tier<4;tier++){
-  ctx.strokeStyle=`rgba(190,218,210,${.10-tier*.015})`;ctx.lineWidth=1;
-  ctx.beginPath();ctx.moveTo(0,vh*(.34+tier*.075));ctx.quadraticCurveTo(vw*.5,vh*(.12+tier*.075),vw,vh*(.34+tier*.075));ctx.stroke();
- }
- // Soft floodlight beams frame the title without obscuring the menu.
- for(const lx of [vw*.08,vw*.92]){
-  const beam=ctx.createRadialGradient(lx,vh*.08,2,lx,vh*.08,vw*.48);beam.addColorStop(0,'rgba(225,245,226,.20)');beam.addColorStop(1,'rgba(150,205,190,0)');
-  ctx.fillStyle=beam;ctx.fillRect(0,0,vw,vh*.72);
- }
- // Subtle pitch texture in the lower half.
- ctx.save();ctx.globalAlpha=.13;ctx.strokeStyle='#b8d7c6';ctx.lineWidth=1.5;
- ctx.beginPath();ctx.moveTo(vw*.5,vh*.48);ctx.lineTo(vw*.5,vh);ctx.stroke();
- ctx.beginPath();ctx.ellipse(vw*.5,vh*.86,vw*.22,vh*.13,0,0,Math.PI*2);ctx.stroke();
- ctx.restore();
- ctx.save();
- const glow=ctx.createRadialGradient(vw*.5,vh*.15,20,vw*.5,vh*.2,vh*.9);
- glow.addColorStop(0,'rgba(255,244,190,.22)');glow.addColorStop(.45,'rgba(40,80,180,.05)');glow.addColorStop(1,'rgba(0,0,0,0)');
- ctx.fillStyle=glow;ctx.fillRect(0,0,vw,vh);
- ctx.globalAlpha=.5;
- for(let i=-2;i<8;i++){
-  const grd=ctx.createLinearGradient(0,0,vw,vh);
-  grd.addColorStop(0,'rgba(80,140,255,0)');grd.addColorStop(.5,'rgba(90,160,255,.35)');grd.addColorStop(1,'rgba(80,140,255,0)');
-  ctx.fillStyle=grd;ctx.beginPath();
-  ctx.moveTo(vw*.15+i*90,-20);ctx.lineTo(vw*.45+i*90,-20);ctx.lineTo(vw*.2+i*40,vh+20);ctx.lineTo(vw*.02+i*40,vh+20);ctx.closePath();ctx.fill();
- }
- ctx.restore();
- ctx.fillStyle='rgba(18,90,48,.28)';ctx.beginPath();ctx.ellipse(vw*.5,vh*.62,vw*.42,vh*.22,0,0,Math.PI*2);ctx.fill();
- ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=2;ctx.stroke();
- ctx.beginPath();ctx.moveTo(vw*.5,vh*.40);ctx.lineTo(vw*.5,vh*.84);ctx.stroke();
- ctx.beginPath();ctx.arc(vw*.5,vh*.62,Math.min(vw,vh)*.08,0,Math.PI*2);ctx.stroke();
- [[vw*.12,8],[vw*.88,8]].forEach(([lx,ly])=>{
-  const fl=ctx.createRadialGradient(lx,ly,4,lx,ly,220);
-  fl.addColorStop(0,'rgba(255,250,220,.55)');fl.addColorStop(1,'rgba(255,250,220,0)');
-  ctx.fillStyle=fl;ctx.beginPath();ctx.arc(lx,ly,220,0,Math.PI*2);ctx.fill();
- });
- ctx.fillStyle='rgba(10,30,80,.55)';ctx.fillRect(0,vh*.72,vw,vh*.28);
- ctx.strokeStyle='rgba(180,210,255,.25)';ctx.lineWidth=2;
- ctx.beginPath();ctx.moveTo(0,vh*.78);ctx.lineTo(vw,vh*.78);ctx.stroke();
- ctx.beginPath();ctx.arc(vw/2,vh*.78,Math.min(vw,vh)*.22,0,Math.PI,true);ctx.stroke();
- ctx.fillStyle='#e8e9ff';ctx.fillRect(0,0,vw,Math.max(46,vh*.105));
- ctx.textAlign='left';ctx.fillStyle='#23356f';ctx.font='900 '+Math.max(18,Math.min(30,vh*.052))+'px system-ui';ctx.fillText('PROJECT FOOTBALL',24,Math.max(30,vh*.065));
- ctx.fillStyle='#6676ad';ctx.font='700 9px system-ui';ctx.fillText('THE BEAUTIFUL GAME',26,Math.max(40,vh*.09));
- ctx.fillStyle='#253b83';ctx.fillRect(vw*.82,Math.max(8,vh*.02),vw*.15,Math.max(30,vh*.06));ctx.fillStyle='#fff';ctx.font='800 11px system-ui';ctx.textAlign='center';ctx.fillText('FORTFAHREN  ▶',vw*.895,Math.max(28,vh*.058));
+ // Flat, compact football-manager shell: black chrome, restrained green pitch, no stadium spectacle.
+ ctx.fillStyle='#111315';ctx.fillRect(0,0,vw,vh);
+ const headH=Math.max(54,vh*.115),footH=Math.max(48,vh*.095);
+ ctx.fillStyle='#08090a';ctx.fillRect(0,0,vw,headH);
+ ctx.fillStyle='#f4f4f4';ctx.textAlign='left';ctx.font='900 '+Math.max(19,Math.min(29,headH*.40))+'px system-ui';
+ ctx.fillText('PROJECT FOOTBALL',vw*.045,headH*.57);
+ ctx.fillStyle='#aeb3b7';ctx.font='700 '+Math.max(9,headH*.15)+'px system-ui';
+ ctx.fillText('KARRIERE · MANAGER',vw*.047,headH*.82);
+ ctx.fillStyle='#08090a';ctx.fillRect(0,vh-footH,vw,footH);
+ // Muted pitch panel behind the navigation, like a simple tactical board.
+ const pitchTop=headH+vh*.07,pitchBottom=vh-footH-vh*.07,pitchH=Math.max(40,pitchBottom-pitchTop);
+ ctx.fillStyle='#174c2c';ctx.fillRect(vw*.08,pitchTop,vw*.84,pitchH);
+ for(let k=0;k<8;k++){ctx.fillStyle=k%2?'rgba(255,255,255,.025)':'rgba(0,0,0,.045)';ctx.fillRect(vw*.08+k*vw*.105,pitchTop,vw*.105,pitchH)}
+ ctx.strokeStyle='rgba(255,255,255,.32)';ctx.lineWidth=1.5;ctx.strokeRect(vw*.08,pitchTop,vw*.84,pitchH);
+ ctx.beginPath();ctx.moveTo(vw*.5,pitchTop);ctx.lineTo(vw*.5,pitchBottom);ctx.stroke();
+ ctx.beginPath();ctx.arc(vw*.5,(pitchTop+pitchBottom)/2,Math.min(vw*.10,pitchH*.19),0,Math.PI*2);ctx.stroke();
+ ctx.strokeRect(vw*.08,pitchTop+pitchH*.28,vw*.13,pitchH*.44);
+ ctx.strokeRect(vw*.79,pitchTop+pitchH*.28,vw*.13,pitchH*.44);
  const T=TEAMS[settings.team],O=TEAMS[settings.opp],bh=Math.min(40,vh*.1);
  if(mode!=='menu'&&mode!=='train')U(78,vh-28,130,36,'ZURÜCK',()=>{mode='menu';drill=null});
  if(mode==='train')U(78,vh-28,130,36,'ZURÜCK',()=>{mode='menu'});
  if(mode==='menu'||mode==='train'){
-  const card=(x,y,w,h,icon,label,fn)=>{
+  const simpleButton=(x,y,w,h,label,fn,active=false)=>{
    ui.push({x,y,w,h,fn});
-   ctx.save();ctx.shadowColor='rgba(0,0,0,.38)';ctx.shadowBlur=18;ctx.shadowOffsetY=7;
-   ctx.fillStyle='rgba(8,22,29,.82)';ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,13);ctx.fill();ctx.restore();
-   ctx.strokeStyle='rgba(195,225,210,.25)';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,13);ctx.stroke();
-   ctx.fillStyle='rgba(190,220,198,.13)';ctx.beginPath();ctx.roundRect(x-w/2+5,y-h/2+5,38,h-10,9);ctx.fill();
-   ctx.fillStyle='#d9efb2';ctx.font='700 17px system-ui';ctx.textAlign='center';ctx.fillText(icon,x-w/2+24,y+6);
-   ctx.fillStyle='#f2f6f1';ctx.font='800 14px system-ui';ctx.textAlign='left';ctx.fillText(label,x-w/2+56,y+5);
+   ctx.fillStyle=active?'#34383b':'#202326';ctx.fillRect(x-w/2,y-h/2,w,h);
+   ctx.strokeStyle=active?'#e7e7e7':'#4a4e51';ctx.lineWidth=1;ctx.strokeRect(x-w/2,y-h/2,w,h);
+   ctx.fillStyle='#f5f5f5';ctx.textAlign='center';ctx.font='800 '+Math.max(12,Math.min(18,h*.31))+'px system-ui';ctx.fillText(label,x,y+Math.max(4,h*.11),w-14);
   };
   if(mode==='menu'){
-   card(vw/2,vh*.34,240,54,'⚽','SPIELEN',()=>{mode='careerSlots'});
-   const items=[['♛','PROFIL',()=>mode='teams'],['⚽','TRAINIEREN',()=>mode='train'],['🏆','MUSEUM',()=>mode='museum'],['🛒','SHOP',()=>mode='shop'],['⚙','EINSTELLUNGEN',()=>mode='settings'],['ℹ','ÜBER...',()=>mode='about']];
-   const bw=Math.min(250,(vw-100)/3),bh2=52,gap=16,cols=3,totalW=cols*bw+(cols-1)*gap;
-   items.forEach((it,i)=>{
-    const c=i%cols,r=Math.floor(i/cols);
-    card(vw/2-totalW/2+bw/2+c*(bw+gap),vh*.34+86+r*(bh2+gap),bw,bh2,it[0],it[1],it[2]);
-   });
+   const club=TEAMS[settings.team],land=vw>vh,centerY=vh*.48;
+   // Small club strip above the action list.
+   ctx.fillStyle='#0c0e0f';ctx.fillRect(vw*.08,vh*.16,vw*.84,vh*.105);
+   ctx.fillStyle='#f4f4f4';ctx.textAlign='left';ctx.font='900 '+Math.max(15,vh*.032)+'px system-ui';ctx.fillText(club.n,vw*.12,vh*.205);
+   ctx.fillStyle='#aeb4b8';ctx.font='700 '+Math.max(10,vh*.018)+'px system-ui';ctx.fillText('VEREIN · KADER · TAKTIK',vw*.12,vh*.242);
+   const mainW=Math.min(vw*.66,420),mainH=Math.max(42,Math.min(58,vh*.10));
+   simpleButton(vw*.5,vh*.36,mainW,mainH,'KARRIERE  ▶',()=>{mode='careerSlots'},true);
+   const labels=[['TEAM MANAGEMENT',()=>{careerRosterPage=0;mode='careerTeam'}],['TAKTIK & AUFSTELLUNG',()=>mode='squad'],['TRAINING',()=>mode='train'],['VEREIN / GEGNER',()=>mode='teams'],['EINSTELLUNGEN',()=>mode='settings']];
+   const gap=Math.max(7,vh*.018),btnH=Math.max(34,Math.min(47,vh*.075)),cols=land?3:2;
+   const width=cols===3?Math.min(vw*.29,260):Math.min(vw*.39,230);
+   const rows=Math.ceil(labels.length/cols),totalH=rows*btnH+(rows-1)*gap,startY=vh*.48+(vh*.34-totalH)/2;
+   labels.forEach((it,i)=>{const row=Math.floor(i/cols),col=i%cols,x=vw*.5+(col-(Math.min(cols,labels.length)-1)/2)*(width+gap),y=startY+row*(btnH+gap);simpleButton(x,y,width,btnH,it[0],it[1])});
+   ctx.fillStyle='#b8bec2';ctx.textAlign='center';ctx.font='700 '+Math.max(9,vh*.016)+'px system-ui';ctx.fillText('SPIELEN · VERWALTEN · ENTWICKELN',vw*.5,vh*.93);
   }else{
    ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='800 20px system-ui';ctx.fillText('TRAINING',vw/2,vh*.28);
-   card(vw/2,vh*.40,280,52,'●','ELFMETER',()=>startDrill('pen'));
-   card(vw/2,vh*.40+64,280,52,'▮','FREISTOSS + MAUER',()=>startDrill('fk'));
-   card(vw/2,vh*.40+128,280,52,'1','1 GEGEN KEEPER',()=>startDrill('1v1'));
+   simpleButton(vw/2,vh*.40,Math.min(300,vw*.65),48,'ELFMETER',()=>startDrill('pen'));
+   simpleButton(vw/2,vh*.40+60,Math.min(300,vw*.65),48,'FREISTOSS + MAUER',()=>startDrill('fk'));
+   simpleButton(vw/2,vh*.40+120,Math.min(300,vw*.65),48,'1 GEGEN KEEPER',()=>startDrill('1v1'));
   }
  }
  if(mode==='about'||mode==='museum'||mode==='shop'){
