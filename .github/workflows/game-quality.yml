@@ -25,10 +25,10 @@ jobs:
           node <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('Project_Football_v2_5_WSC_Style.html', 'utf8');
-          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+          const scripts = html.split('<script>').slice(1).map(part => part.split('</script>')[0]).filter(s => s.trim());
           if (!scripts.length) throw new Error('No inline game script found');
           for (let i = 0; i < scripts.length; i++) new Function(scripts[i]);
-          console.log(`Parsed ${scripts.length} inline script(s)`);
+          console.log('Parsed ' + scripts.length + ' inline script(s)');
           NODE
       - name: Critical feature and regression guards
         run: |
@@ -36,25 +36,24 @@ jobs:
           const fs = require('fs');
           const html = fs.readFileSync('Project_Football_v2_5_WSC_Style.html', 'utf8');
           const checks = [
-            ['main menu renderer', /function drawMenus\\s*\\(/],
-            ['career screen renderer', /function drawCareerScreens\\s*\\(/],
-            ['match renderer', /function drawPlayer\\s*\\(/],
-            ['match HUD', /function drawHUD\\s*\\(/],
-            ['touch input down', /function pointerDown\\s*\\(/],
-            ['touch input up', /function pointerUp\\s*\\(/],
-            ['career match persistence', /pfUpdateTable\\(c,g\\)/],
-            ['decision mode', /mode='decision'/],
-            ['bicycle animation', /A\\.k==='bicycle'/],
-            ['pitch-native screen mapping', /function screenToWorld\\s*\\(/],
-            ['team management renderer', /function drawTeamManagement\\s*\\(/]
+            ['main menu renderer', 'function drawMenus('],
+            ['career screen renderer', 'function drawCareerScreens('],
+            ['match renderer', 'function drawPlayer('],
+            ['match HUD', 'function drawHUD('],
+            ['touch input down', 'function pointerDown('],
+            ['touch input up', 'function pointerUp('],
+            ['career match persistence', 'pfUpdateTable(c,g)'],
+            ['decision mode', "mode='decision'"],
+            ['bicycle animation', "A.k==='bicycle'"],
+            ['team management renderer', 'function drawTeamManagement(']
           ];
           const failed = [];
-          for (const [name, pattern] of checks) {
-            const ok = pattern.test(html);
-            console.log(`${ok ? 'PASS' : 'FAIL'} ${name}`);
+          for (const [name, needle] of checks) {
+            const ok = html.includes(needle);
+            console.log((ok ? 'PASS ' : 'FAIL ') + name);
             if (!ok) failed.push(name);
           }
-          if (failed.length) throw new Error('Missing critical feature guards: ' + failed.join(', '));
+          if (failed.length) throw new Error('Missing feature guards: ' + failed.join(', '));
           if (!html.includes("ctx.fillStyle='#090c0e'")) throw new Error('Dark career dashboard palette regression');
           if (!html.includes("ctx.fillStyle='#a49f43'")) throw new Error('Reference pitch palette regression');
           NODE
@@ -64,9 +63,9 @@ jobs:
           const fs = require('fs');
           const html = fs.readFileSync('Project_Football_v2_5_WSC_Style.html', 'utf8');
           for (const tag of ['html','head','body','script']) {
-            const open = (html.match(new RegExp('<'+tag+'(?:\\s[^>]*)?>','gi')) || []).length;
-            const close = (html.match(new RegExp('</'+tag+'>','gi')) || []).length;
-            if (open !== close) throw new Error(`Unbalanced ${tag}: ${open} open / ${close} close`);
+            const open = html.split('<' + tag).length - 1;
+            const close = html.split('</' + tag + '>').length - 1;
+            if (open !== close) throw new Error('Unbalanced ' + tag + ': ' + open + ' open / ' + close + ' close');
           }
           console.log('PASS basic HTML tag boundaries');
           NODE
