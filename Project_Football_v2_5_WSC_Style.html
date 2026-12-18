@@ -331,7 +331,7 @@ function onDrib(){
    const dx=stick.dx||Math.cos(controlled.angle),dy=stick.dy||Math.sin(controlled.angle);
    controlled.angle=Math.atan2(dy,dx);
    const nearGoal=controlled.x>WORLD.pitchRight-650||ball.lift>8;
-   controlled.act={k:nearGoal?'bicycle':'flick',t:0,d:nearGoal?.92:.62};
+   controlled.act={k:nearGoal?'bicycle':'flick',t:0,d:nearGoal ? .92 : .62};
   }
   onDrib.last=0;return;
  }
