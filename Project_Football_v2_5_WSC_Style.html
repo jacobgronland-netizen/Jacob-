@@ -246,14 +246,14 @@ function moveToward(p,tx,ty,speed,dt){
 function attachBall(){
  if(!ball.owner)return;
  const p=ball.owner;
- if(p.act&&p.act.k==='flick')return;
+ if(p.act&&(p.act.k==='flick'||p.act.k==='bicycle'))return;
  const speed=hypot(p.vx,p.vy);
  const phase=p.anim*2.35;
  const off=p.drib?17+Math.min(7,speed*.018)+3*Math.sin(phase*2):(speed>220?25:17);
  const side=p.drib?Math.sin(phase)*5:0;
  ball.x=p.x+Math.cos(p.angle)*off-Math.sin(p.angle)*side;
  ball.y=p.y+Math.sin(p.angle)*off+Math.cos(p.angle)*side;
- ball.vx=p.vx;ball.vy=p.vy;ball.curve=0;
+ ball.vx=p.vx;ball.vy=p.vy;ball.curve=0;ball.lift=0;
 }
 function nearestOpponent(p){
  let best=null,bd=1e9;
@@ -330,7 +330,8 @@ function onDrib(){
   if(controlled&&ball.owner===controlled&&!controlled.act){
    const dx=stick.dx||Math.cos(controlled.angle),dy=stick.dy||Math.sin(controlled.angle);
    controlled.angle=Math.atan2(dy,dx);
-   controlled.act={k:'bicycle',t:0,d:.92};
+   const nearGoal=controlled.x>WORLD.pitchRight-650||ball.lift>8;
+   controlled.act={k:nearGoal?'bicycle':'flick',t:0,d:nearGoal?.92:.62};
   }
   onDrib.last=0;return;
  }
@@ -1006,6 +1007,8 @@ function drawPlayer(p){
  ctx.translate(lx,ly);
  ctx.fillStyle=shorts;ctx.fillRect(-7,-3,14,7);
  ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(-9,-17,18,16,4);ctx.fill();
+ ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(-6,-15,12,2);
+ ctx.fillStyle=shirt;ctx.fillRect(-10,-12,2,7);ctx.fillRect(8,-12,2,7);
  const ay=shot?-9:-5;ctx.strokeStyle=shirt;ctx.lineWidth=4.2;ctx.beginPath();
  ctx.moveTo(-8,-14);ctx.lineTo(-12-(shot?4:0)-armSwing*.72,ay+(shot?0:armSwing*.34));
  if(shield){ctx.moveTo(8,-14);ctx.lineTo(17,-9);ctx.lineTo(20,-5);}else{ctx.moveTo(8,-14);ctx.lineTo(12+(shot?4:0)+armSwing*.72,ay-(shot?0:armSwing*.34));}ctx.stroke();
