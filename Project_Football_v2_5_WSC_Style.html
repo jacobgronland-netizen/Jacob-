@@ -908,10 +908,10 @@ function drawPitch(){
  drawStadiumStand(WORLD.pitchRight,WORLD.w);
 
  const a=worldToScreen(WORLD.pitchLeft,0),b=worldToScreen(WORLD.pitchRight,WORLD.h);
- ctx.fillStyle='#83b82e';ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+ ctx.fillStyle='#a49f43';ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
  for(let i=0;i<10;i++){
   const x1=worldToScreen(WORLD.pitchLeft+i*180,0)[0],x2=worldToScreen(WORLD.pitchLeft+(i+1)*180,0)[0];
-  ctx.fillStyle=i%2?'rgba(255,255,255,.025)':'rgba(0,0,0,.025)';ctx.fillRect(x1,a[1],x2-x1,b[1]-a[1]);
+  ctx.fillStyle=i%2?'rgba(255,255,255,.018)':'rgba(0,0,0,.018)';ctx.fillRect(x1,a[1],x2-x1,b[1]-a[1]);
  }
  ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=Math.max(1.5,2.2*scale);
  ctx.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
@@ -1075,8 +1075,22 @@ function drawHUD(){
   button(vw-39,vh-83,52,34,'SPRINT','',sprintHeld);
   button(vw-99,vh-83,52,34,'WECHSEL','');
  }
+ // Match ticker and possession timeline inspired by the reference broadcast HUD.
+ const barY=vh-28,barH=9,barX=18,barW=Math.max(120,vw-150),progress=cl(time/matchLength,0,1);
+ ctx.fillStyle='rgba(5,12,16,.76)';ctx.fillRect(12,barY-17,barW+12,barH+25);
+ ctx.fillStyle='#e7e8e2';ctx.fillRect(barX,barY,barW,barH);
+ ctx.fillStyle='#078f91';ctx.fillRect(barX,barY,barW*progress,barH);
+ ctx.fillStyle='#fff';ctx.font='bold 9px system-ui';ctx.textAlign='left';
+ ctx.fillText(attacking?'Ballbesitz: dein Team':'Ballbesitz: Gegner',barX,barY-5);
+ ctx.fillStyle='#d5d8d1';ctx.textAlign='right';ctx.fillText(Math.floor(progress*90)+"'",barX+barW,barY-5);
+ if(st&&st.goals&&st.goals.length){
+  const ev=st.goals[st.goals.length-1];
+  ctx.fillStyle='rgba(4,10,14,.68)';ctx.fillRect(vw*.28,vh-63,vw*.44,22);
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 10px system-ui';
+  ctx.fillText('TOR · '+(ev.team===0?TEAMS[settings.team].s:TEAMS[settings.opp].s),vw*.5,vh-49);
+ }
  if(swipe&&swipe.pts&&swipe.pts.length>1){ctx.strokeStyle='#ffe45c';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(swipe.pts[0].x,swipe.pts[0].y);for(const q of swipe.pts)ctx.lineTo(q.x,q.y);ctx.stroke()}
- ctx.fillStyle='rgba(255,255,255,.7)';ctx.font='10px system-ui';ctx.textAlign='right';
+ ctx.fillStyle='rgba(255,255,255,.78)';ctx.font='10px system-ui';ctx.textAlign='right';
  ctx.fillText(attacking?'TIPPEN: LAUFEN · WISCHEN: PASS / SCHUSS':'TIPPEN: SPIELERWECHSEL · WISCHEN: GRÄTSCHE',vw-58,18);button(vw-24,28,38,34,'II');
 }
 function overlay(title,line1,line2){
