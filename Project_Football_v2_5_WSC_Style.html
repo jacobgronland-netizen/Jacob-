@@ -94,17 +94,17 @@ function drawClubBadge(club,x,y,size){
 }
 function PF_SHORT_LABEL(name){return pfShort[name]||String(name||'FC').slice(0,3).toUpperCase()}
 function drawClubChoice(x,y,w,h,club,fn){
- ui.push({x,y,w,h,fn});ctx.save();ctx.fillStyle='#f4f5ff';ctx.strokeStyle='#aab6df';ctx.lineWidth=1.5;
+ ui.push({x,y,w,h,fn});ctx.save();ctx.fillStyle='#171c20';ctx.strokeStyle='#3b444b';ctx.lineWidth=1.5;
  ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,10);ctx.fill();ctx.stroke();
  drawClubBadge(club,x-w/2+h*.55,y,Math.min(h*.82,48));
  const tx=x-w/2+h*1.12, right=x+w/2-10, starW=Math.min(92,w*.24);
- ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#1b2b60';
+ ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='#f2f3f4';
  let fs=Math.min(14,h*.31);ctx.font='800 '+fs+'px system-ui';
  ctx.fillText(club.name,tx,y-h*.17,Math.max(80,right-tx-starW-8));
- ctx.fillStyle='#66739e';ctx.font='600 '+Math.max(10,fs*.78)+'px system-ui';
+ ctx.fillStyle='#a3a9ae';ctx.font='600 '+Math.max(10,fs*.78)+'px system-ui';
  const roster=pfRoster(club);
  ctx.fillText(club.city+' · '+(roster.length?roster.length+' Spieler':'Kader folgt'),tx,y+h*.22,Math.max(80,right-tx-starW-8));
- ctx.textAlign='right';ctx.fillStyle='#b27d12';ctx.font='900 '+Math.min(18,h*.36)+'px system-ui';
+ ctx.textAlign='right';ctx.fillStyle='#d4b35e';ctx.font='900 '+Math.min(18,h*.36)+'px system-ui';
  ctx.fillText(pfStarString(club),right,y);
  ctx.restore();
 }
