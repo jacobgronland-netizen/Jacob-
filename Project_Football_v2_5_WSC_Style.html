@@ -1087,7 +1087,7 @@ function drawHUD(){
   const ev=st.goals[st.goals.length-1];
   ctx.fillStyle='rgba(4,10,14,.68)';ctx.fillRect(vw*.28,vh-63,vw*.44,22);
   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font='bold 10px system-ui';
-  ctx.fillText('TOR · '+(ev.team===0?TEAMS[settings.team].s:TEAMS[settings.opp].s),vw*.5,vh-49);
+  ctx.fillText('TOR · '+(ev.t===0?TEAMS[settings.team].s:TEAMS[settings.opp].s)+' · '+ev.n+' · '+ev.m+"'",vw*.5,vh-49);
  }
  if(swipe&&swipe.pts&&swipe.pts.length>1){ctx.strokeStyle='#ffe45c';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(swipe.pts[0].x,swipe.pts[0].y);for(const q of swipe.pts)ctx.lineTo(q.x,q.y);ctx.stroke()}
  ctx.fillStyle='rgba(255,255,255,.78)';ctx.font='10px system-ui';ctx.textAlign='right';
