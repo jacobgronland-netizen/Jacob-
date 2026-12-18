@@ -45,7 +45,8 @@ jobs:
             ['career match persistence', 'pfUpdateTable(c,g)'],
             ['decision mode', "mode='decision'"],
             ['bicycle animation', "A.k==='bicycle'"],
-            ['team management renderer', 'function drawTeamManagement(']
+            ['playable team setup', 'function pfEnsurePlayableTeam('],
+            ['team management screen', 'Team Management']
           ];
           const failed = [];
           for (const [name, needle] of checks) {
