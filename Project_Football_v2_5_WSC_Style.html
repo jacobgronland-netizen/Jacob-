@@ -1036,14 +1036,32 @@ function button(x,y,w,h,label,sub='',active=false){
  if(sub){ctx.font='10px system-ui';ctx.fillText(sub,x,y+14)}
 }
 function drawHUD(){
- // scoreboard
- ctx.fillStyle='rgba(4,12,19,.78)';ctx.beginPath();ctx.roundRect(vw/2-125,8,250,42,13);ctx.fill();
- ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 16px system-ui';
- ctx.fillText(TEAMS[settings.team].s+'  '+score[0]+' : '+score[1]+'  '+TEAMS[settings.opp].s,vw/2,27);
- ctx.font='11px system-ui';ctx.fillStyle='#cbd5e1';ctx.fillText(String(Math.floor(time/matchLength*90)).padStart(2,'0')+"'  ·  90'",vw/2,43);
- // stamina
- ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(16,14,110,7);ctx.fillStyle='#e7d34b';ctx.fillRect(16,14,110*stamina,7);
- ctx.font='10px system-ui';ctx.textAlign='left';ctx.fillStyle='#fff';ctx.fillText('AUSDAUER',16,34);
+ // WSC-inspired broadcast header: separate club panels and a compact central score.
+ const hh=cl(vh*.075,44,66),leftW=vw*.43,rightW=vw*.43,midW=vw-leftW-rightW;
+ ctx.fillStyle='#078c8d';ctx.fillRect(0,0,leftW,hh);
+ ctx.fillStyle='#f7f7f4';ctx.fillRect(vw-rightW,0,rightW,hh);
+ ctx.fillStyle='#080b0e';ctx.fillRect(leftW,0,midW,hh);
+ ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='800 '+cl(hh*.29,12,21)+'px system-ui';
+ ctx.fillText(TEAMS[settings.team].n,leftW*.08,hh*.59);
+ ctx.textAlign='right';ctx.fillStyle='#111';ctx.fillText(TEAMS[settings.opp].n,vw-rightW*.08,hh*.59);
+ ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 '+cl(hh*.38,16,27)+'px system-ui';
+ ctx.fillText(score[0]+'     '+score[1],vw/2,hh*.57);
+ ctx.fillStyle='#d5d9d9';ctx.font='bold '+cl(hh*.16,9,11)+'px system-ui';
+ ctx.fillText(String(Math.floor(time/matchLength*90)).padStart(2,'0')+"'",vw/2,hh*.84);
+ ctx.fillStyle='rgba(20,18,8,.52)';ctx.fillRect(0,hh,vw,22);
+ ctx.textAlign='left';ctx.fillStyle='#fff';ctx.font='bold 11px system-ui';
+ ctx.fillText(time<matchLength*.5?'1. HALBZEIT':'2. HALBZEIT',16,hh+15);
+ // Compact energy indicator and broadcast-style minimap.
+ const miniX=16,miniY=vh*.39,miniW=cl(vw*.12,82,136),miniH=miniW*.68;
+ ctx.fillStyle='rgba(10,18,12,.62)';ctx.fillRect(miniX,miniY,miniW,miniH);
+ ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=1;ctx.strokeRect(miniX,miniY,miniW,miniH);
+ ctx.beginPath();ctx.moveTo(miniX+miniW/2,miniY);ctx.lineTo(miniX+miniW/2,miniY+miniH);ctx.stroke();
+ ctx.beginPath();ctx.arc(miniX+miniW/2,miniY+miniH/2,miniH*.17,0,Math.PI*2);ctx.stroke();
+ for(const p of players){const px=miniX+(p.x-WORLD.pitchLeft)/(WORLD.pitchRight-WORLD.pitchLeft)*miniW,py=miniY+p.y/WORLD.h*miniH;ctx.fillStyle=p.team===0?'#f7f7f4':'#10a7a5';ctx.beginPath();ctx.arc(px,py,2.1,0,Math.PI*2);ctx.fill()}
+ ctx.fillStyle='rgba(10,18,12,.62)';ctx.fillRect(miniX,miniY-18,miniW,14);
+ ctx.fillStyle='#fff';ctx.font='10px system-ui';ctx.textAlign='left';ctx.fillText('ENERGIE',miniX+5,miniY-8);
+ ctx.fillStyle='#151515';ctx.fillRect(miniX+4,miniY-3,miniW-8,6);
+ ctx.fillStyle='#19d34a';ctx.fillRect(miniX+4,miniY-3,(miniW-8)*stamina,6);
  // Pitch-native controls: no permanent virtual joystick; tap and swipe directly on the field.
  const attacking=ball.owner&&ball.owner.team===0;
  if(attacking){
