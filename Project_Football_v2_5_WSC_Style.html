@@ -330,7 +330,7 @@ function onDrib(){
   if(controlled&&ball.owner===controlled&&!controlled.act){
    const dx=stick.dx||Math.cos(controlled.angle),dy=stick.dy||Math.sin(controlled.angle);
    controlled.angle=Math.atan2(dy,dx);
-   controlled.act={k:'flick',t:0,d:.62};
+   controlled.act={k:'bicycle',t:0,d:.92};
   }
   onDrib.last=0;return;
  }
@@ -369,14 +369,26 @@ function userMove(dt){
  if(drill==='pen'||drill==='fk'){controlled.vx=controlled.vy=0;return}
  if(processSlide(controlled,dt))return;
  const A=controlled.act;
- if(A&&A.k==='flick'){
-  const u=A.t/A.d,d0=Math.cos(controlled.angle),d1=Math.sin(controlled.angle);
-  moveToward(controlled,controlled.x+d0*210,controlled.y+d1*40,220,dt);
-  if(ball.owner===controlled){
-   const lift=Math.sin(Math.min(1,u)*Math.PI)*28;
-   ball.x=controlled.x+d0*(16+u*46);ball.y=controlled.y+d1*(16+u*46)-lift;ball.lift=lift;
+ if(A&&(A.k==='flick'||A.k==='bicycle')){
+  const u=cl(A.t/A.d,0,1),d0=Math.cos(controlled.angle),d1=Math.sin(controlled.angle);
+  if(A.k==='flick'){
+   moveToward(controlled,controlled.x+d0*210,controlled.y+d1*40,220,dt);
+   if(ball.owner===controlled){
+    const lift=Math.sin(Math.min(1,u)*Math.PI)*28;
+    ball.x=controlled.x+d0*(16+u*46);ball.y=controlled.y+d1*(16+u*46);ball.lift=lift;
+   }
+   if(u>.72&&ball.owner===controlled)ball.lift=0;
+  }else{
+   controlled.vx=controlled.vy=0;
+   if(ball.owner===controlled&&u<.58){
+    const lift=Math.sin(u/.58*Math.PI)*34;
+    ball.x=controlled.x+d0*(18+u*25);ball.y=controlled.y+d1*(18+u*25);ball.lift=lift;
+   }
+   if(ball.owner===controlled&&u>=.58){
+    ball.owner=null;ball.lastTeam=controlled.team;ball.lastP=controlled;ball.path=null;ball.pathU=0;
+    ball.vx=d0*640;ball.vy=d1*640;ball.lift=30;ball.curve=0;controlled.cooldown=.45;
+   }
   }
-  if(u>.72&&ball.owner===controlled){ball.lift=0}
   return;
  }
  const sprint=sprintHeld&&stamina>.02;
@@ -664,6 +676,7 @@ function teamAI(team,dt){
   } }
 }
 function ballUpdate(dt){
+ if(ball.lift>0)ball.lift=Math.max(0,ball.lift-92*dt);
  if(ball.owner){attachBall();return}
  if(ball.path&&ball.path.length>1){
   ball.pathU=Math.min(1,(ball.pathU||0)+dt*(ball.pathSpeed||1.4));
@@ -958,6 +971,21 @@ function drawPlayer(p){
   ctx.restore();return;
  }
  const k=A?kw(A):0,shot=A&&A.k==='shot',a=A?1:0;
+ if(A&&A.k==='bicycle'){
+  const u=cl(A.t/A.d,0,1),roll=Math.sin(Math.min(1,u/.62)*Math.PI*.5),scissor=Math.sin(u*Math.PI*2);
+  ctx.save();ctx.rotate(p.angle+Math.PI/2+roll*1.12);
+  ctx.fillStyle=shorts;ctx.fillRect(-7,-3,14,7);
+  ctx.strokeStyle=sock;ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();
+  ctx.moveTo(-4,3);ctx.lineTo(-8+scissor*8,15);ctx.lineTo(-13+scissor*12,24);
+  ctx.moveTo(4,3);ctx.lineTo(9-scissor*7,13);ctx.lineTo(17-scissor*12,22);ctx.stroke();
+  ctx.strokeStyle='#15191f';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-13+scissor*12,24);ctx.lineTo(-19+scissor*12,25);ctx.moveTo(17-scissor*12,22);ctx.lineTo(23-scissor*12,23);ctx.stroke();
+  ctx.fillStyle=shirt;ctx.beginPath();ctx.roundRect(-9,-17,18,16,5);ctx.fill();
+  ctx.strokeStyle=shirt;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-8,-13);ctx.lineTo(-17,-5);ctx.moveTo(8,-13);ctx.lineTo(17,-5);ctx.stroke();
+  ctx.fillStyle='#d9a77f';ctx.beginPath();ctx.arc(0,-24,6.2,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#211a17';ctx.beginPath();ctx.arc(0,-26,6,Math.PI,Math.PI*2);ctx.fill();
+  ctx.restore();ctx.restore();return;
+ }
+ ctx.rotate(p.angle+Math.PI/2);
  const shotU=shot?cl(A.t/A.d,0,1):0;
  const windup=shot?Math.sin(Math.min(1,shotU/.42)*Math.PI*.5):0;
  const follow=shot?Math.sin(Math.max(0,(shotU-.42)/.58)*Math.PI*.5):0;
@@ -992,8 +1020,8 @@ function drawPlayer(p){
  ctx.restore();
 }
 function drawBall(){
- const [x,y]=worldToScreen(ball.x,ball.y),r=Math.max(3,5*scale);
- ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,y+3,r*1.2,r*.55,0,0,Math.PI*2);ctx.fill();
+ const [x,groundY]=worldToScreen(ball.x,ball.y),y=groundY-(ball.lift||0)*scale,r=Math.max(3,5*scale);
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(x,groundY+3,r*1.2,r*.55,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#222';ctx.lineWidth=1;ctx.stroke();
  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(x,y,r*.35,0,Math.PI*2);ctx.fill();
 }
@@ -1397,9 +1425,12 @@ function drawPause(){
  U(vw/2,y0+3*(bh+10),bw,bh,'SPIEL BEENDEN',()=>{mode='menu'});
 }
 function drawDecision(){
- ctx.fillStyle='rgba(3,8,28,.76)';ctx.fillRect(0,0,vw,vh);
- ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 '+Math.max(20,vh*.055)+'px system-ui';ctx.fillText('BALLBESITZ · DEINE ENTSCHEIDUNG',vw/2,vh*.19);
- ctx.fillStyle='#d5e4ff';ctx.font='700 '+Math.max(12,vh*.025)+'px system-ui';ctx.fillText('Mitspieler antippen: Pass · Doppeltippen: Flanke · freie Fläche: Laufweg',vw/2,vh*.27);
+ // Keep the live pitch visible: the decision prompt is a compact broadcast overlay, not a full-screen blackout.
+ ctx.fillStyle='rgba(3,8,28,.20)';ctx.fillRect(0,0,vw,vh);
+ ctx.fillStyle='rgba(3,8,28,.78)';ctx.beginPath();ctx.roundRect(vw*.12,vh*.075,vw*.76,vh*.22,18);ctx.fill();
+ ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='900 '+Math.max(20,vh*.045)+'px system-ui';ctx.fillText('BALLBESITZ · DEINE ENTSCHEIDUNG',vw/2,vh*.145);
+ ctx.fillStyle='#d5e4ff';ctx.font='700 '+Math.max(12,vh*.022)+'px system-ui';ctx.fillText('Mitspieler antippen: Pass · Doppeltippen: Flanke · freie Fläche: Laufweg',vw/2,vh*.205);
+ ctx.fillText('Zum Tor wischen: Abschluss · in den Raum wischen: Steilpass',vw/2,vh*.25);
  const bw=Math.min(180,vw*.23),bh=Math.max(38,vh*.075),gap=12,y=vh*.82,total=bw*3+gap*2,x0=vw/2-total/2;
  const add=(i,label,fn)=>{const x=x0+i*(bw+gap);ctx.fillStyle='#1b347a';ctx.fillRect(x,y,bw,bh);ctx.strokeStyle='#d9e5ff';ctx.strokeRect(x,y,bw,bh);ctx.fillStyle='#fff';ctx.font='800 '+Math.max(12,vh*.023)+'px system-ui';ctx.fillText(label,x+bw/2,y+bh*.62);ui.push({x:x+bw/2,y:y+bh/2,w:bw,h:bh,fn})};
  add(0,'WEITER',()=>{mode='play'});add(1,'DRIBBLING',()=>{dribHeld=true;mode='play'});add(2,'ABSCHLUSS',()=>{mode='play';swipe={pts:[{x:vw*.5,y:vh*.7},{x:vw*.68,y:vh*.5}]};shoot();swipe=null});
