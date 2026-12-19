@@ -1681,8 +1681,14 @@ function pointerUp(e){
  }
  sprintHeld=false;
 }
+function pointerCancel(e){
+ // A cancelled touch is not a completed gesture: never turn OS interruptions
+ // into accidental passes, shots or tackles.
+ if(swipe&&e.pointerId===swipe.id)swipe=null;
+ pressHeld=false;sprintHeld=false;dribHeld=false;
+}
 canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);
-canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerUp);
+canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerCancel);
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;resize();update(dt);draw();requestAnimationFrame(loop)}
 init();requestAnimationFrame(loop);
