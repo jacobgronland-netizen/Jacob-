@@ -1,0 +1,73 @@
+name: Game quality gate
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, work/career-play-and-match-controls]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: game-quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  static-and-structure:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: JavaScript syntax check
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('Project_Football_v2_5_WSC_Style.html', 'utf8');
+          const scripts = html.split('<script>').slice(1).map(part => part.split('</script>')[0]).filter(s => s.trim());
+          if (!scripts.length) throw new Error('No inline game script found');
+          for (let i = 0; i < scripts.length; i++) new Function(scripts[i]);
+          console.log('Parsed ' + scripts.length + ' inline script(s)');
+          NODE
+      - name: Critical feature and regression guards
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('Project_Football_v2_5_WSC_Style.html', 'utf8');
+          const checks = [
+            ['main menu renderer', 'function drawMenus('],
+            ['career screen renderer', 'function drawCareerScreens('],
+            ['match renderer', 'function drawPlayer('],
+            ['match HUD', 'function drawHUD('],
+            ['touch input down', 'function pointerDown('],
+            ['touch input up', 'function pointerUp('],
+            ['cancelled touch safety', 'function pointerCancel('],
+            ['career match persistence', 'pfUpdateTable(c,g)'],
+            ['decision mode', "mode='decision'"],
+            ['bicycle animation', "A.k==='bicycle'"],
+            ['playable team setup', 'function pfEnsurePlayableTeam('],
+            ['team management screen', 'TEAM MANAGEMENT']
+          ];
+          const failed = [];
+          for (const [name, needle] of checks) {
+            const ok = html.includes(needle);
+            console.log((ok ? 'PASS ' : 'FAIL ') + name);
+            if (!ok) failed.push(name);
+          }
+          if (failed.length) throw new Error('Missing feature guards: ' + failed.join(', '));
+          if (!html.includes("ctx.fillStyle='#080b0e'")) throw new Error('Dark career dashboard palette regression');
+          if (!html.includes("ctx.fillStyle='#a49f43'")) throw new Error('Reference pitch palette regression');
+          NODE
+      - name: HTML boundary checks
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('Project_Football_v2_5_WSC_Style.html', 'utf8');
+          for (const tag of ['html','head','body','script']) {
+            const open = html.split('<' + tag).length - 1;
+            const close = html.split('</' + tag + '>').length - 1;
+            if (open !== close) throw new Error('Unbalanced ' + tag + ': ' + open + ' open / ' + close + ' close');
+          }
+          console.log('PASS basic HTML tag boundaries');
+          NODE
