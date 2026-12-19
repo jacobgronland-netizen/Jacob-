@@ -55,7 +55,7 @@ jobs:
             if (!ok) failed.push(name);
           }
           if (failed.length) throw new Error('Missing feature guards: ' + failed.join(', '));
-          if (!html.includes("ctx.fillStyle='#090c0e'")) throw new Error('Dark career dashboard palette regression');
+          if (!html.includes("ctx.fillStyle='#080b0e'")) throw new Error('Dark career dashboard palette regression');
           if (!html.includes("ctx.fillStyle='#a49f43'")) throw new Error('Reference pitch palette regression');
           NODE
       - name: HTML boundary checks
