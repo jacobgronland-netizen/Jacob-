@@ -46,7 +46,7 @@ jobs:
             ['decision mode', "mode='decision'"],
             ['bicycle animation', "A.k==='bicycle'"],
             ['playable team setup', 'function pfEnsurePlayableTeam('],
-            ['team management screen', 'Team Management']
+            ['team management screen', 'TEAM MANAGEMENT']
           ];
           const failed = [];
           for (const [name, needle] of checks) {
