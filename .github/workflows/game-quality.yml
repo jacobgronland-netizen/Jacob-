@@ -42,6 +42,7 @@ jobs:
             ['match HUD', 'function drawHUD('],
             ['touch input down', 'function pointerDown('],
             ['touch input up', 'function pointerUp('],
+            ['cancelled touch safety', 'function pointerCancel('],
             ['career match persistence', 'pfUpdateTable(c,g)'],
             ['decision mode', "mode='decision'"],
             ['bicycle animation', "A.k==='bicycle'"],
